@@ -1,0 +1,4 @@
+Contact: mailto:studio@montherionlabs.com
+Expires: 2027-11-17T00:00:00Z
+Preferred-Languages: en, es
+Canonical: https://montherionlabs.com/.well-known/security.txt
