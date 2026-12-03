@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿El píxel de Meta no se dispara? Cómo averiguar por qué en el navegador · Tracklint</title>
+<meta name="description" content="Separa la carga del envío: revisa fbevents.js y las peticiones a facebook.com/tr en las DevTools y repasa las causas habituales, desde la colocación del código base hasta el consentimiento y los bloqueos.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/pixel-de-meta-no-se-dispara.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/pixel-de-meta-no-se-dispara.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/meta-pixel-not-firing.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/pixel-de-meta-no-se-dispara.html">
+<meta property="og:title" content="¿El píxel de Meta no se dispara? Cómo averiguar por qué en el navegador">
+<meta property="og:description" content="Separa la carga del envío: revisa fbevents.js y las peticiones a facebook.com/tr en las DevTools y repasa las causas habituales, desde la colocación del código base hasta el consentimiento y los bloqueos.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/meta-pixel-not-firing.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>El píxel de Meta no se dispara: cómo averiguar por qué en el navegador</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 5 min de lectura</p>
+<p class="lead">"El píxel no se dispara" requiere dos comprobaciones separadas: si se carga la librería y si aparece una petición del evento. Las DevTools ayudan a investigar ambas; no demuestran qué recibió, procesó o contabilizó Meta.</p>
+
+<h2>1. Cargar no es enviar</h2>
+<p>El código base de Meta define <code>fbq</code> inmediatamente y carga <code>fbevents.js</code> de forma asíncrona desde <code>connect.facebook.net</code>. Las llamadas realizadas antes de que la librería esté lista quedan en cola: <code>fbq('init', ...)</code> inicializa el píxel con su ID y <code>fbq('track', 'PageView')</code> solicita un evento PageView. Llamar a <code>fbq</code> no demuestra por sí solo que se haya enviado una petición. Inspecciona las peticiones a <code>facebook.com/tr</code>, donde <code>ev</code> identifica el evento e <code>id</code> identifica el píxel.</p>
+<ol>
+  <li>Abre las DevTools, ve a la pestaña Network y activa Conservar registro (Preserve log).</li>
+  <li>Filtra por <code>fbevents</code> y recarga la página: esa es la librería.</li>
+  <li>Filtra por <code>facebook.com/tr</code> y recorre el paso que debería enviar el evento: esos son los
+    eventos.</li>
+</ol>
+
+<h2>2. Qué indica cada resultado</h2>
+<ul>
+  <li><strong>No hay petición a <code>fbevents.js</code>:</strong> confirma que Network está grabando, selecciona todos los tipos de petición (All) y recarga. Después revisa el código base, la etiqueta que debería añadirlo y los bloqueos indicados. La ausencia de la petición no identifica por sí sola la causa.</li>
+  <li><strong><code>fbevents.js</code> se carga, pero no hay petición a <code>facebook.com/tr</code> para el evento:</strong> revisa la inicialización, el código que debería activar el evento, los errores de JavaScript y el consentimiento. Descargar la librería no demuestra que el código del evento se ejecutara correctamente.</li>
+  <li><strong>La petición aparece como fallida o bloqueada:</strong> consulta el error concreto en Network y en la consola. Una petición fallida no permite por sí sola localizar la causa en la página, el navegador, la red o el destino.</li>
+  <li><strong>Aparece la petición del evento, pero el evento no aparece en Meta:</strong> revisa su estado, <code>ev</code> e <code>id</code> y contrasta la prueba con el Administrador de eventos. Una entrada en Network, incluso con una respuesta HTTP satisfactoria, no demuestra que Meta haya procesado o contabilizado el evento.</li>
+</ul>
+
+<h2>3. Causas habituales</h2>
+<ul>
+  <li><strong>Falta el código base o llega tarde.</strong> Meta pide el código base dentro del
+    <code>&lt;head&gt;</code> de cada página en la que se miden acciones de los visitantes. Una llamada a
+    <code>fbq</code> que se ejecuta antes del código base falla con "fbq is not defined" en la consola.</li>
+  <li><strong>La etiqueta del gestor de etiquetas no se disparó.</strong> En Google Tag Manager, Vista previa abre Tag
+    Assistant, que muestra si cada etiqueta se disparó y qué activador la disparó o no.</li>
+  <li><strong>El consentimiento sigue revocado.</strong> Con <code>fbq('consent', 'revoke')</code> el píxel pausa los
+    envíos; Meta pide llamarlo antes de <code>init</code> y en cada página. Si la web nunca llama a
+    <code>fbq('consent', 'grant')</code> cuando el visitante acepta, los eventos no se envían (mira
+    <a href="comprobar-consent-mode-v2.html">cómo comprobar Consent Mode v2</a> para la parte de Google del mismo
+    banner).</li>
+  <li><strong>Un bloqueador o la Content Security Policy de la página.</strong> Las extensiones del navegador, sus
+    ajustes de privacidad y una Content Security Policy que no permite los dominios de Meta pueden detener la librería
+    o las peticiones. Prueba en un perfil sin extensiones para distinguirlos.</li>
+  <li><strong>Otro ID de píxel.</strong> Los eventos se envían, pero a otro píxel: una errata, un ID antiguo o el de un
+    entorno de pruebas que se quedó en el código.</li>
+</ul>
+
+<h2>4. Compruébalo en Meta</h2>
+<p>Cuando el navegador ya envía el evento, Meta sugiere revisar los detalles del píxel en el Administrador de eventos
+  para ver el evento nuevo, o usar su extensión de Chrome (Meta Pixel Helper, que Meta está actualizando a Meta Ads Data
+  Advisor). Para confirmar los parámetros de cada petición, mira <a href="comprobar-parametros-eventos-pixel-meta.html">
+  cómo comprobar los parámetros de los eventos del píxel de Meta</a>; si el problema es el contrario, mira
+  <a href="pixel-de-meta-se-dispara-dos-veces.html">el píxel de Meta se dispara dos veces</a>.</p>
+
+<h2>Lista de comprobación</h2>
+<ul>
+  <li><code>fbevents.js</code> se carga en la página que estás probando.</li>
+  <li>El paso que pruebas envía una petición a <code>facebook.com/tr</code> con el <code>ev</code> esperado.</li>
+  <li>El <code>id</code> de la petición es el del píxel que revisas en el Administrador de eventos.</li>
+  <li>Si la web revoca el consentimiento, llama a <code>fbq('consent', 'grant')</code> cuando el visitante acepta.</li>
+  <li>Ni la consola ni la pestaña Network informan de peticiones bloqueadas.</li>
+</ul>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint graba y decodifica las peticiones de GA4 a rutas que terminan en <code>/g/collect</code> y del píxel de Meta a <code>facebook.com/tr</code> que captura en las DevTools de Chrome o Edge. Una fila obligatoria del plan sin un evento coincidente en la grabación aparece como "No observado". Esto no demuestra que el evento nunca se enviara. Tracklint no muestra si <code>fbevents.js</code> se cargó ni verifica el procesamiento dentro de Meta.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

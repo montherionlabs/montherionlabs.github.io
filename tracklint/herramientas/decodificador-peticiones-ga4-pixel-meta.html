@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decodificador de peticiones de GA4 y del píxel de Meta · Tracklint</title>
+<meta name="description" content="Pega una petición de GA4 a /g/collect o del píxel de Meta a facebook.com/tr y lee en una tabla su evento, parámetros, artículos y señales de consentimiento. Funciona en tu navegador.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/herramientas/decodificador-peticiones-ga4-pixel-meta.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/tools/ga4-meta-pixel-request-decoder.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/herramientas/decodificador-peticiones-ga4-pixel-meta.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/herramientas/decodificador-peticiones-ga4-pixel-meta.html">
+<meta property="og:title" content="Decodifica una petición de GA4 o del píxel de Meta">
+<meta property="og:description" content="Pega una petición de GA4 a /g/collect o del píxel de Meta a facebook.com/tr y lee en una tabla su evento, parámetros, artículos y señales de consentimiento. Funciona en tu navegador.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../tools/tools.css">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../tools/ga4-meta-pixel-request-decoder.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc tool">
+<h1>Decodifica una petición de GA4 o del píxel de Meta</h1>
+<p class="lead">Pega una petición de la pestaña Network y lee lo que lleva: evento, IDs, parámetros, artículos y, en GA4, las señales de consentimiento de gcs y gcd. Funciona en tu navegador: no se sube nada.</p>
+<ol class="steps">
+  <li>En las DevTools de Chrome o Edge, abre la pestaña Network y filtra por <code>collect</code> (GA4) o por <code>facebook.com/tr</code> (píxel de Meta).</li>
+  <li>Haz clic derecho en la petición, elige Copy &gt; Copy URL y pégala abajo.</li>
+  <li>Si la petición es POST, pega también su cuerpo desde la pestaña Payload. Usa view source en Form Data cuando esté disponible; no copies Query String Parameters en el campo del cuerpo. Conserva los saltos de línea: GA4 puede enviar varios eventos en una sola petición.</li>
+</ol>
+<div class="controls">
+  <span class="note">O carga un ejemplo:</span>
+  <button type="button" class="ghost" data-example="ga4">purchase de GA4</button>
+  <button type="button" class="ghost" data-example="meta">Purchase del píxel de Meta</button>
+</div>
+<label class="field" for="req-url">URL de la petición</label>
+<textarea id="req-url" class="short" spellcheck="false" placeholder="https://region1.google-analytics.com/g/collect?v=2&amp;tid=G-…&amp;en=…"></textarea>
+<label class="field" for="req-body">Cuerpo de la petición (inclúyelo si la petición lo tiene)</label>
+<textarea id="req-body" class="short" spellcheck="false" placeholder="en=page_view&amp;…"></textarea>
+<div id="result" aria-live="polite"></div>
+<div class="box">
+  <h2>Siguiente: inspecciona un recorrido en Tracklint</h2>
+  <p>Tracklint decodifica las peticiones de GA4 a /g/collect y del píxel de Meta a facebook.com/tr capturadas durante un recorrido grabado en las DevTools de Chrome o Edge. El inspector es gratis. La validación con plan incluye una vista previa gratuita; Pro muestra todos los hallazgos de validación. Pruébalo en la tienda de demostración.</p>
+  <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Consigue Tracklint (gratis)</a> <a class="button ghost" href="../demo/?lang=es">Probar la tienda de demostración</a></p>
+  <p class="note">Relacionado: <a href="../guias/comprobar-parametros-eventos-pixel-meta.html">cómo comprobar los parámetros de los eventos del píxel de Meta</a> y <a href="validador-plan-medicion-csv.html">el validador de planes de medición en CSV</a>.</p>
+</div>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics es una marca de Google LLC. Meta es una marca de Meta Platforms, Inc. Tracklint no está afiliado a Google ni a Meta, ni cuenta con su respaldo o patrocinio.</p></div>
+</footer>
+<script type="module" src="../tools/request-decoder.js"></script>
+</body>
+</html>

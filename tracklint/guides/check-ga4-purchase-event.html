@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GA4 Purchase Event QA Checklist · Tracklint</title>
+<meta name="description" content="The parameters a GA4 purchase needs, how to read them in Chrome DevTools, and a checklist to test your ecommerce tracking before it reaches your reports.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guides/check-ga4-purchase-event.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/check-ga4-purchase-event.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/comprobar-evento-purchase-ga4.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guides/check-ga4-purchase-event.html">
+<meta property="og:title" content="GA4 Purchase Event QA Checklist">
+<meta property="og:description" content="The parameters a GA4 purchase needs, how to read them in Chrome DevTools, and a checklist to test your ecommerce tracking before it reaches your reports.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../index.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guias/comprobar-evento-purchase-ga4.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guides</a></p>
+<article>
+<h1>How to check a GA4 purchase event: a QA checklist</h1>
+<p class="meta">Updated September 2026 · 5 min read</p>
+<p class="lead">The <code>purchase</code> event feeds the ecommerce reports of Google Analytics™ 4 and, often, the
+  conversions you use in Google Ads. A mistake here (a missing currency, a duplicate order, a value that counts
+  shipping twice) is expensive and hard to see in the reports. This checklist shows what to look for and where.</p>
+
+<h2>What a purchase needs</h2>
+<p>Google’s ecommerce documentation lists these parameters for <code>purchase</code>:</p>
+<ul>
+  <li><code>transaction_id</code>: a unique ID for the order. Required.</li>
+  <li><code>value</code>: the monetary value of the event, as a number.</li>
+  <li><code>currency</code>: a three-letter ISO 4217 code such as <code>USD</code> or <code>EUR</code>. Required when you
+    send <code>value</code>.</li>
+  <li><code>items</code>: the products bought. Required; each item must include an <code>item_id</code> or an
+    <code>item_name</code>. <code>price</code> and <code>quantity</code> are recommended; if <code>quantity</code> is
+    missing, GA4 uses 1.</li>
+  <li>Optional: <code>tax</code>, <code>shipping</code> and <code>coupon</code>, among others.</li>
+</ul>
+<p>In GA4, <code>value</code> should be the sum of price × quantity of the items, without tax or shipping, which go in
+  <code>tax</code> and <code>shipping</code>. If Meta records the order total, compare equivalent amounts before
+  diagnosing a difference.</p>
+
+<h2>Where to see it in Chrome</h2>
+<ol>
+  <li>Open DevTools (F12), go to the <strong>Network</strong> tab and type <code>collect</code> in the filter.</li>
+  <li>Place a test order. Look for a request to a <code>/g/collect</code> path with <code>en=purchase</code> among its
+    parameters. With server-side tagging it may go to your own domain, and usually keeps that path.</li>
+  <li>Read the parameters: <code>ep.</code> marks text parameters (<code>ep.transaction_id</code>), <code>epn.</code>
+    numeric ones (<code>epn.value</code>, <code>epn.shipping</code>), <code>cu</code> is the currency and
+    <code>pr1</code>, <code>pr2</code>… are the items, with fields such as <code>id</code>, <code>nm</code>,
+    <code>pr</code> (price) and <code>qt</code> (quantity) separated by <code>~</code>:
+    <code>pr1=idSKU-1~nmT-shirt~pr59.9~qt1</code>.</li>
+  <li>GA4 often sends several events in one POST request, one per line of the request body. Check the payload, not
+    only the URL.</li>
+</ol>
+<p>Tag Assistant helps you review which tags fire and their consent state. DebugView shows the events GA4 receives
+  with debug mode on; consent and privacy controls can keep some of them from appearing.</p>
+
+<h2>Checklist</h2>
+<ul>
+  <li>The purchase is sent <strong>only once per order and destination</strong>; reloading the confirmation page doesn’t
+    send it again.</li>
+  <li><code>transaction_id</code> is present and different for every order.</li>
+  <li><code>value</code> is a number consistent with the purchase, without thousands separators or currency symbols. It
+    can be 0 for a free order (Tracklint’s template requires value &gt; 0, but that is an editable rule of the
+    plan).</li>
+  <li><code>currency</code> is a valid three-letter code, the same one your store charges in.</li>
+  <li>Every item has an ID or a name, and <code>value</code> is the sum of price × quantity of the items.</li>
+  <li>No personal data in parameters or URLs: emails, names or phone numbers must not reach GA4.</li>
+  <li>The request goes to the right measurement ID (<code>tid</code>).</li>
+  <li>With a cookie banner, the purchase follows your consent setup (see the
+    <a href="check-consent-mode-v2.html">Consent Mode v2 guide</a>).</li>
+</ul>
+
+<aside class="box">
+<h2>How Tracklint helps</h2>
+<p>Tracklint is a DevTools panel for Chrome and Edge that records the GA4, Meta Pixel and TikTok Pixel requests of a journey and checks them against your measurement plan or a predefined template (the ecommerce template includes <code>purchase</code>): required parameters, editable rules such as value &gt; 0, currency format and every item has an ID, how many times an event may be sent, and events sent to an ID that is not in the plan. Its automatic checks flag emails sent in parameters, values that are not numbers and a GA4 value that is not the sum of the items.</p>
+<p>Free: the event inspector, the dataLayer viewer, the consent timeline, the automatic checks and a preview of the validation against your plan (the summary, the status of each row and one first finding). Pro: every finding of the validation against your plan, related purchase comparisons of GA4 with Meta, TikTok, Google Ads and Microsoft Ads, and the exports, for US$19/month plus applicable taxes.</p>
+<p>Tracklint captures GA4 requests sent to paths ending in <code>/g/collect</code>, Meta Pixel requests sent to <code>facebook.com/tr</code>, and TikTok Pixel event requests sent to <code>/api/v2/pixel</code> or <code>/api/v2/pixel/act</code> on <code>analytics.tiktok.com</code> or its supported regional hosts, as well as Google Ads conversions sent by gtag.js and supported Microsoft Advertising UET events. It checks the requests your browser sends during the journey you record. It does not verify processing inside Google Analytics, Google Ads, Microsoft Advertising, Meta or TikTok, server-to-server integrations or legal compliance.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+  <a class="button ghost" href="../index.html">See what Tracklint checks</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Footer links">
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+      <a href="../refunds.html">Refunds</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta and TikTok are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by Google, Microsoft, Meta or TikTok.</p></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Friday: revisa GA4 y el píxel de Meta · Tracklint</title>
+<meta name="description" content="Checklist de Black Friday para las compras en GA4 y el píxel de Meta: cambios, pedido de prueba, descuentos, duplicados, consentimiento y revisión diaria.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/checklist-tracking-black-friday.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/checklist-tracking-black-friday.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/black-friday-tracking-qa-checklist.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/checklist-tracking-black-friday.html">
+<meta property="og:title" content="Black Friday: revisa GA4 y el píxel de Meta">
+<meta property="og:description" content="Checklist de Black Friday para las compras en GA4 y el píxel de Meta: cambios, pedido de prueba, descuentos, duplicados, consentimiento y revisión diaria.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/black-friday-tracking-qa-checklist.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Tracking para Black Friday: revisa GA4 y el píxel de Meta antes de tu semana más importante</h1>
+<p class="meta">Actualizada en octubre de 2026 · 6 min de lectura</p>
+<p class="lead">El Black Friday cae el 27 de noviembre de 2026 y el Cyber Monday el 30 de noviembre. Esa semana, un evento de compra que deja de enviarse, se envía dos veces o pierde su valor distorsiona los informes y las señales de las campañas en las que se basan las decisiones de presupuesto. Este checklist recoge qué revisar en el navegador las semanas previas y cómo vigilar las cifras durante la semana.</p>
+
+<h2>1. Dos o tres semanas antes: anota qué cambió</h2>
+<p>Empieza por revisar los cambios realizados desde la última vez que confirmaste que las compras se medían correctamente:</p>
+<ul>
+  <li><strong>Tema, apps y checkout.</strong> Shopify fijó el 26 de agosto de 2026 como fecha límite para que las tiendas sin Plus actualizaran sus páginas de agradecimiento y de estado del pedido; la actualización reemplaza las páginas existentes y las personalizaciones incompatibles dejan de funcionar. Si el tracking de compras estaba en esas páginas, confirma cómo se envía ahora (por ejemplo, con un píxel de app o un píxel personalizado en Eventos de clientes).</li>
+  <li><strong>Etiquetas y contenedores.</strong> Versiones nuevas del contenedor del gestor de etiquetas, etiquetas añadidas para la campaña o una segunda copia de la misma etiqueta instalada por una app.</li>
+  <li><strong>Banner de consentimiento.</strong> Cambios en el banner o en su configuración. Con el modo de consentimiento de Google, revisa qué tipos de consentimiento actualiza tu banner (<code>ad_storage</code>, <code>analytics_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code>) y si usas el modo básico o el avanzado.</li>
+  <li><strong>Promociones.</strong> Tipos de descuento nuevos, tarjetas regalo, packs o regalos que generan pedidos que tu tracking no ha visto antes.</li>
+</ul>
+
+<h2>2. Haz un pedido de prueba y lee lo que envía el navegador</h2>
+<p>Haz un pedido por el checkout real con las DevTools abiertas, usando el modo de prueba de tu plataforma o un pedido real que reembolses después. Luego revisa cada petición:</p>
+<p>En Shopify, los clientes no pueden hacer pedidos reales mientras el proveedor de pagos está en modo de prueba. Usa una tienda de pruebas o una ventana de mantenimiento planificada y restaura después los pagos reales. Un pago real que luego reembolses puede generar comisiones de procesamiento.</p>
+<ul>
+  <li><strong>Compra de GA4</strong> (una petición a una ruta terminada en <code>/g/collect</code> con <code>en=purchase</code>): un <code>transaction_id</code> no vacío que coincida con el pedido (<code>ep.transaction_id</code>), un <code>value</code> (<code>epn.value</code>) y una <code>currency</code> (<code>cu</code>), y los productos con <code>item_id</code> o <code>item_name</code>. Google recomienda un value igual a la suma de precio × cantidad de los productos, sin envío ni impuestos, que tienen sus propios parámetros.</li>
+  <li><strong>Purchase del píxel de Meta</strong> (una petición a <code>facebook.com/tr</code> con <code>ev=Purchase</code>): Meta exige <code>value</code> y <code>currency</code> en Purchase (<code>cd[value]</code>, <code>cd[currency]</code>). Si la misma compra se envía también desde un servidor con la API de conversiones, la deduplicación que recomienda Meta compara el nombre y el ID del evento de la misma compra y del mismo píxel: <code>eventID</code> en el cuarto argumento de <code>fbq</code> y <code>event_id</code> en el evento del servidor. La petición del navegador lleva el ID como <code>eid</code>. Verlo en el navegador no demuestra que el servidor enviara el evento correspondiente ni que Meta lo deduplicara.</li>
+  <li><strong>Cuántas veces se envía cada una.</strong> En una implementación que envía compras desde el navegador, espera un evento de compra por pedido para cada ID de medición de GA4 y píxel de Meta previsto. Comprueba cada destino por separado. Recarga una vez la página de confirmación y comprueba si se envía de nuevo.</li>
+  <li><strong>Con un código de descuento.</strong> Repite el pedido con la promoción que vas a usar. En GA4, envía el precio unitario descontado de cada producto en <code>price</code> y calcula <code>value</code> como la suma de <code>price</code> × <code>quantity</code>, sin envío ni impuestos. Google no resta <code>discount</code> automáticamente. El parámetro opcional <code>coupon</code> del evento puede identificar el código del pedido (<code>ep.coupon</code>). Comprueba por separado el importe de Meta según la definición documentada de la integración.</li>
+  <li><strong>Con el consentimiento rechazado.</strong> Repite el recorrido rechazando el consentimiento y comprueba que lo que se envía corresponde al modo de consentimiento elegido: en el modo básico, las etiquetas de Google no envían nada hasta que el visitante da su consentimiento.</li>
+</ul>
+<p>Para leer cada petición paso a paso, mira <a href="comprobar-evento-purchase-ga4.html">cómo comprobar el evento purchase de GA4</a> y <a href="comprobar-parametros-eventos-pixel-meta.html">cómo comprobar los parámetros de los eventos del píxel de Meta</a>. En el Administrador de eventos de Meta, comprueba los eventos recibidos (Meta sugiere hacerlo en un plazo de 20 minutos) y revisa la pestaña de deduplicación de eventos. En GA4, activa el modo de depuración en tu dispositivo de prueba y selecciona ese dispositivo en DebugView. Los eventos pueden no aparecer allí cuando se deniega el consentimiento para cookies de Analytics. Estas vistas ayudan a inspeccionar la recogida; no acreditan los informes definitivos, la atribución ni que cada pedido se deduplicara correctamente.</p>
+
+<h2>3. Duplicados e IDs vacíos</h2>
+<ul>
+  <li><strong>GA4</strong> deduplica las compras del mismo usuario con el mismo ID de transacción en flujos web. Usa un ID único y no vacío para cada pedido. Google advierte que deduplica todos los eventos purchase enviados con <code>transaction_id=""</code>, lo que puede provocar un recuento inferior al real. IDs distintos para el mismo pedido no permiten deduplicarlo por ID de transacción (mira <a href="compras-duplicadas-ga4.html">compras duplicadas en GA4</a>).</li>
+  <li><strong>Píxel de Meta:</strong> los eventos enviados dos veces desde el navegador son un problema distinto de la deduplicación entre el píxel y la API de conversiones: comprueba que solo sale una petición de Purchase del navegador por pedido y por cada píxel previsto (mira <a href="pixel-de-meta-se-dispara-dos-veces.html">el píxel de Meta se dispara dos veces</a>).</li>
+</ul>
+
+<h2>4. Durante la semana: compara cada día</h2>
+<p>Acordad una revisión diaria breve antes de que empiece la semana y reducid al mínimo los cambios de etiquetas y de checkout hasta que termine.</p>
+<ul>
+  <li><strong>Pedidos frente a compras.</strong> Compara los mismos canales de venta, fechas y zona horaria. Considera provisional la comparación de ayer: el procesamiento de GA4 puede tardar entre 24 y 48 horas. Repítela después del procesamiento e investiga un cambio repentino con un pedido de prueba. Una diferencia por sí sola no demuestra un fallo de tracking.</li>
+  <li><strong>Valores inesperados.</strong> Contrasta los importes inesperados con los pedidos reales. Un cero puede ser válido tras un descuento completo, y más ingresos sin más pedidos pueden reflejar compras de mayor importe. Investiga duplicados o valores incorrectos cuando los pedidos no expliquen el cambio.</li>
+  <li><strong>Después de cualquier cambio.</strong> Si hay que cambiar algo durante la semana, haz otro pedido de prueba justo después.</li>
+</ul>
+<p>Para comparar pedidos y compras pedido a pedido después de la semana, mira <a href="compras-ga4-no-coinciden-pedidos-shopify.html">las compras de GA4 no coinciden con los pedidos de Shopify</a>.</p>
+
+<h2>Lista de comprobación</h2>
+<ul>
+  <li>Anotados los cambios desde la última revisión confirmada: tema, apps, páginas del checkout, etiquetas, banner de consentimiento y promociones.</li>
+  <li>Un pedido de prueba por el checkout real, con las DevTools abiertas.</li>
+  <li>GA4: una compra por pedido y por cada ID de medición previsto, con un ID de transacción no vacío, value, currency y productos.</li>
+  <li>Píxel de Meta: un Purchase por pedido y por cada píxel previsto, con value y currency; al usar deduplicación por ID con un evento del servidor, nombres e IDs de evento coincidentes.</li>
+  <li>Un segundo pedido de prueba con el descuento que vas a usar y otro con el consentimiento rechazado.</li>
+  <li>Una comparación diaria de pedidos y compras acordada para la semana.</li>
+</ul>
+<p><small>Google Analytics es una marca de Google LLC. Meta es una marca de Meta Platforms, Inc. <a href="https://www.shopify.com/">Shopify</a> es una marca de Shopify Inc. Tracklint no está afiliado, respaldado ni patrocinado por Google, Meta ni Shopify.</small></p>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint graba las peticiones de GA4 y de los píxeles de Meta y TikTok que captura en las DevTools de Chrome o Edge durante un pedido de prueba y las compara con tu plan de medición: parámetros obligatorios como <code>transaction_id</code>, <code>value</code> y <code>currency</code>, cuántas veces puede enviarse cada evento y eventos del píxel de Meta enviados con <code>ad_storage</code> denegado. No verifica el procesamiento de Google o Meta ni observa eventos enviados de servidor a servidor.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

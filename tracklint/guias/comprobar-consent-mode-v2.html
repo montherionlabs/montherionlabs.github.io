@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo comprobar Consent Mode v2 en el navegador · Tracklint</title>
+<meta name="description" content="Comprueba el estado inicial, las actualizaciones y las señales de Consent Mode v2 en GA4, y el consentimiento publicitario del píxel de Meta.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/comprobar-consent-mode-v2.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/comprobar-consent-mode-v2.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/check-consent-mode-v2.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/comprobar-consent-mode-v2.html">
+<meta property="og:title" content="Cómo comprobar Consent Mode v2 en el navegador">
+<meta property="og:description" content="Comprueba el estado inicial, las actualizaciones y las señales de Consent Mode v2 en GA4, y el consentimiento publicitario del píxel de Meta.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/check-consent-mode-v2.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Cómo comprobar Consent Mode v2 en el navegador</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 5 min de lectura</p>
+<p class="lead">Consent Mode permite que las etiquetas de Google ajusten lo que hacen a la elección de consentimiento
+  del visitante. La versión 2 añadió dos señales, <code>ad_user_data</code> y <code>ad_personalization</code>, a las
+  originales <code>ad_storage</code> y <code>analytics_storage</code>, y Google las pide para usar sus funciones
+  publicitarias con visitantes del Espacio Económico Europeo. Un banner que parece correcto puede enviar un estado
+  equivocado. Puedes comprobarlo en las DevTools de Chrome.</p>
+
+<h2>Las cuatro señales</h2>
+<ul>
+  <li><code>ad_storage</code>: almacenamiento, como las cookies, relacionado con la publicidad.</li>
+  <li><code>analytics_storage</code>: almacenamiento relacionado con la analítica, como la duración de la visita.</li>
+  <li><code>ad_user_data</code>: consentimiento para enviar datos del usuario a Google con fines publicitarios.</li>
+  <li><code>ad_personalization</code>: consentimiento para la publicidad personalizada.</li>
+</ul>
+
+<h2>1. Un estado inicial antes de las etiquetas de medición</h2>
+<p>El estado inicial tiene que fijarse antes de que las etiquetas de medición de Google envíen nada. Cómo comprobarlo
+  depende de la implementación:</p>
+<ul>
+  <li><strong>Con gtag.js:</strong> abre la <strong>Consola</strong> de las DevTools, escribe <code>dataLayer</code> (o
+    el nombre de la capa de datos que configure tu web) y despliégalo. El comando <code>consent</code>
+    <code>default</code> debe aparecer antes del comando <code>config</code> y de cualquier evento.</li>
+  <li><strong>Con una plantilla de consentimiento de Google Tag Manager:</strong> la plantilla puede fijar el estado sin
+    añadir esos comandos al <code>dataLayer</code>. Comprueba el estado efectivo en Tag Assistant.</li>
+</ul>
+
+<h2>2. El estado después del banner</h2>
+<p>Acepta o rechaza en tu banner y comprueba que el estado efectivo corresponde a la elección. Con gtag.js, revisa los
+  comandos <code>consent</code> <code>update</code> en la capa de datos configurada; con plantillas de Tag Manager,
+  compruébalo en Tag Assistant. Rechazar puede mantener un estado que ya era <code>denied</code>, y en el modo básico las
+  etiquetas pueden seguir bloqueadas sin cargar. Antes de repetir con la otra opción, cierra todas las ventanas privadas
+  o borra los datos del sitio, para que no se recuerde la primera elección.</p>
+
+<h2>3. Qué llevan las peticiones de GA4</h2>
+<p>En la pestaña <strong>Red</strong> (Network), filtra por <code>collect</code>. Cuando estén presentes, revisa dos
+  parámetros:</p>
+<ul>
+  <li><code>gcs</code>: <code>G1</code> seguido de un dígito para <code>ad_storage</code> y otro para
+    <code>analytics_storage</code> (1 concedido, 0 denegado). <code>G100</code> indica los dos denegados;
+    <code>G101</code>, publicidad denegada y analítica concedida; <code>G110</code>, lo contrario; <code>G111</code>, los
+    dos concedidos.</li>
+  <li><code>gcd</code>: un código más largo que también incluye <code>ad_user_data</code> y
+    <code>ad_personalization</code>, y si cada valor vino de un estado inicial o de una actualización. Que aparezca no
+    demuestra por sí solo que las cuatro señales estén configuradas.</li>
+</ul>
+<p>En Consent Mode avanzado, GA4 puede enviar pings sin cookies mientras <code>analytics_storage</code> está denegado;
+  denegar solo las señales publicitarias no implica ese mismo comportamiento. En el modo básico, las etiquetas siguen
+  bloqueadas hasta que se concede el consentimiento correspondiente; rechazarlo no las habilita.</p>
+
+<h2>4. Etiquetas que no siguen Consent Mode</h2>
+<p>Consent Mode controla las etiquetas de Google. El píxel de Meta y otras etiquetas solo respetan la elección del
+  visitante si tu herramienta de consentimiento o tu gestor de etiquetas las bloquea o las configura. Después de rechazar
+  el consentimiento publicitario, filtra la pestaña Red por <code>facebook.com/tr</code> y comprueba si aparecen envíos
+  nuevos que tu configuración debería haber bloqueado.</p>
+<p class="note">Esta guía trata de comprobar la configuración técnica. No es asesoramiento legal.</p>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint es un panel de las DevTools de Chrome y Edge. Su cronología del consentimiento muestra, durante un recorrido grabado y junto a los eventos de GA4 y de los píxeles de Meta y TikTok, los comandos de consentimiento del <code>dataLayer</code> y el estado de consentimiento de la etiqueta de Google, que las plantillas de Tag Manager actualizan sin tocar el <code>dataLayer</code>. Con un plan que marca eventos como sujetos a consentimiento (la plantilla UE lo hace por ti), la validación marca los eventos del píxel de Meta enviados con <code>ad_storage</code> denegado, e indica “revisar” cuando no se puede establecer el orden de los eventos. No lee directamente tu banner de cookies.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

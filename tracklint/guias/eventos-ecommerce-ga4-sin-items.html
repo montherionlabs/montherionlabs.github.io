@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eventos de ecommerce de GA4 sin items: cómo encontrarlos y corregirlos · Tracklint</title>
+<meta name="description" content="Por qué view_item, add_to_cart, begin_checkout y purchase necesitan items, cómo ver en las DevTools si una petición de GA4 los lleva y las causas habituales cuando faltan.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/eventos-ecommerce-ga4-sin-items.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/eventos-ecommerce-ga4-sin-items.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/ga4-ecommerce-events-missing-items.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/eventos-ecommerce-ga4-sin-items.html">
+<meta property="og:title" content="Eventos de ecommerce de GA4 sin items: cómo encontrarlos y corregirlos">
+<meta property="og:description" content="Por qué view_item, add_to_cart, begin_checkout y purchase necesitan items, cómo ver en las DevTools si una petición de GA4 los lleva y las causas habituales cuando faltan.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/ga4-ecommerce-events-missing-items.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Eventos de ecommerce de GA4 sin items: cómo encontrarlos en el navegador y corregirlos</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 5 min de lectura</p>
+<p class="lead">Un evento de ecommerce puede llegar a GA4 con su importe y su moneda y aun así sin los productos. Ver
+  una petición saliente no demuestra que GA4 haya contabilizado el evento ni recibido datos de producto utilizables. Es fácil que pase desapercibido, porque
+  nada parece roto hasta que alguien abre un informe de productos.</p>
+
+<h2>1. Qué pide Google</h2>
+<p>En la referencia de eventos recomendados de Google, <code>items</code> es un parámetro obligatorio de
+  <code>view_item</code>, <code>add_to_cart</code>, <code>begin_checkout</code> y <code>purchase</code>. Cada artículo
+  necesita al menos un <code>item_id</code> o un <code>item_name</code>. Si envías <code>value</code>, también es
+  obligatorio <code>currency</code>, y <code>value</code> debe ser la suma de precio × cantidad de los artículos, sin envío
+  ni impuestos.</p>
+
+<h2>2. Cómo verlo en el navegador</h2>
+<ol>
+  <li>Abre las DevTools, ve a la pestaña Network y filtra por <code>collect</code>.</li>
+  <li>Recorre el paso que quieres comprobar (página de producto, añadir al carrito, pago, compra).</li>
+  <li>En una petición enviada a una ruta <code>/g/collect</code>, revisa tanto los parámetros de la URL como el cuerpo
+  POST en Payload. Identifica el evento por <code>en</code>; una petición agrupada puede contener varios eventos.</li>
+  <li>Busca <code>pr1</code>, <code>pr2</code>… Cada uno es un artículo, con campos como <code>id</code>,
+    <code>nm</code> (nombre), <code>pr</code> (precio) y <code>qt</code> (cantidad) separados por <code>~</code>, por
+    ejemplo <code>pr1=idSKU-1~nmCamiseta~pr59.9~qt1</code>. Para ese evento, revisa todos los parámetros de producto (<code>pr1</code>, <code>pr2</code>, etc.).
+La ausencia de <code>pr1</code> por sí sola no basta para concluir que no se enviaron artículos.</li>
+</ol>
+<p>Comprueba cada paso por separado: es habitual que la página de producto y el carrito estén bien y que un paso, a
+  menudo el pago, pierda los artículos.</p>
+
+<h2>3. Causas habituales</h2>
+<ul>
+  <li><strong>Un envío al data layer escrito a mano para un paso</strong> que copia el importe y la moneda, pero no el
+    array <code>items</code>.</li>
+  <li><strong>Los datos anteriores de ecommerce pueden ocultar el problema.</strong> Vacía el objeto anterior con
+  <code>dataLayer.push({ ecommerce: null })</code> y después envía el evento actual con su propio array
+  <code>ecommerce.items</code> completo.</li>
+<li><strong>La etiqueta de evento de GA4 no incluye los parámetros de ecommerce.</strong> Asígnalos explícitamente o usa
+  Más parámetros de configuración → Comercio electrónico → Enviar datos de comercio electrónico, con Fuente de datos
+  en Capa de datos.</li>
+  <li><strong>La etiqueta lee la variable equivocada</strong>, por ejemplo una variable de items de otra clave del data
+    layer, o un envío que llega cuando la etiqueta ya se disparó.</li>
+</ul>
+
+<h2>4. Corrige y vuelve a comprobar</h2>
+<p>Corrige el envío o la etiqueta del paso que perdió los artículos y repite el mismo recorrido. Conviene dejar el
+  requisito escrito una vez en un plan de medición, para que la comprobación sea siempre la misma (mira
+  <a href="escribir-plan-de-medicion-csv.html">cómo escribir un plan de medición en CSV</a>). En la compra, revisa además
+  el ID del pedido y que cada pedido se envíe una sola vez (mira <a href="comprobar-evento-purchase-ga4.html">cómo
+  comprobar el evento purchase de GA4</a> y <a href="compras-duplicadas-ga4.html">compras duplicadas en GA4</a>).</p>
+
+<h2>Lista de comprobación</h2>
+<ul>
+  <li><code>view_item</code>, <code>add_to_cart</code>, <code>begin_checkout</code> y <code>purchase</code> llevan
+    datos de producto.</li>
+  <li>Cada artículo tiene un ID o un nombre.</li>
+  <li>Si se envía <code>value</code>, cuadra con los artículos, excluye envío e impuestos y lleva
+  <code>currency</code> a nivel del evento.</li>
+  <li>El objeto ecommerce se vacía antes de cada envío de ecommerce.</li>
+</ul>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint graba un recorrido en las DevTools de Chrome o Edge y comprueba las peticiones de GA4 capturadas contra tu plan o una plantilla: la plantilla de e-commerce exige items en view_item, add_to_cart, begin_checkout y purchase, y que cada artículo tenga un ID o un nombre. La <a href="../demo/?lang=es">tienda de demostración</a> envía begin_checkout sin items a propósito, para que veas el hallazgo.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

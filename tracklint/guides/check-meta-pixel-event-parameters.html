@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check Meta Pixel Event Parameters in DevTools · Tracklint</title>
+<meta name="description" content="A guide to inspecting Meta Pixel standard events like Purchase and AddToCart in Chrome DevTools, verifying values, currencies, and deduplication IDs.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guides/check-meta-pixel-event-parameters.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/check-meta-pixel-event-parameters.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/comprobar-parametros-eventos-pixel-meta.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guides/check-meta-pixel-event-parameters.html">
+<meta property="og:title" content="Check Meta Pixel Event Parameters in DevTools">
+<meta property="og:description" content="A guide to inspecting Meta Pixel standard events like Purchase and AddToCart in Chrome DevTools, verifying values, currencies, and deduplication IDs.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../index.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guias/comprobar-parametros-eventos-pixel-meta.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guides</a></p>
+<article>
+<h1>How to check Meta Pixel event parameters in the browser</h1>
+<p class="meta">Updated September 2026 · 4 min read</p>
+<p class="lead">The Meta Pixel uses standard events to measure conversions and build audiences. Inspecting their parameters in the browser helps you check the values, currencies, and product data sent by the browser before relying on the Events Manager.</p>
+
+<h2>How to see Meta Pixel requests</h2>
+<ol>
+  <li>Open DevTools (F12), go to the <strong>Network</strong> tab and type <code>facebook.com/tr</code> in the filter.</li>
+  <li>Trigger a standard event on your site, such as adding a product to the cart or completing a purchase.</li>
+  <li>Select the request and look at the Payload tab. Meta Pixel parameters are often encoded as <code>cd[...]</code> fields in the query string or form body.</li>
+</ol>
+
+<h2>Key parameters to check</h2>
+<p>Meta’s documentation defines specific parameters for standard events:</p>
+<ul>
+  <li><code>ev</code>: the event name, such as <code>Purchase</code> or <code>AddToCart</code>.</li>
+  <li><code>cd[value]</code>: the monetary value as a decimal number (e.g., 9.99), without currency symbols.</li>
+  <li><code>cd[currency]</code>: a three-letter ISO 4217 code like <code>USD</code> or <code>EUR</code>.</li>
+  <li><code>cd[content_ids]</code>: a JSON array of product IDs. <code>cd[contents]</code>: a JSON array of objects with <code>id</code> and <code>quantity</code>, optionally <code>item_price</code>.</li>
+  <li><code>cd[num_items]</code>: the quantity of items.</li>
+</ul>
+<p>Purchase requires <code>value</code> and <code>currency</code>.</p>
+
+<h2>Deduplication with the Conversions API</h2>
+<p>If you send the same events from the browser and a server (Conversions API), Meta needs to deduplicate them so they only count once.</p>
+<ul>
+  <li>Look for the <code>eid</code> (Event ID) parameter in the browser request.</li>
+  <li>For ID-based deduplication, send the Pixel <code>eventID</code> (serialized as <code>eid</code>) as the Conversions API <code>event_id</code>, with the same event name and pixel/dataset, within Meta’s deduplication window. Use a different ID for each distinct event. The browser alone cannot confirm server delivery or deduplication.</li>
+  <li>Standard events sent multiple times from the browser with identical data without an Event ID can inflate your conversion metrics.</li>
+</ul>
+
+<aside class="box">
+<h2>How Tracklint helps</h2>
+<p>Tracklint is a DevTools panel for Chrome and Edge that lists the Meta Pixel hits it captures sent to facebook.com/tr, with decoded parameters and product data; consent is assessed using Google consent signals exposed by the page. It checks the captured events against your measurement plan: required parameters and editable rules such as value &gt; 0, currency format, and the presence of <code>content_ids</code> or <code>contents</code> when required by your plan. Its automatic checks flag values that are not numbers, currency codes outside its ISO 4217 list, advanced matching fields that are not in SHA-256 hash format, and standard conversions (purchase, lead and sign-up) sent twice with identical data within 1.5 seconds.</p>
+<p>Free: the event inspector, the dataLayer viewer, the consent timeline, the automatic checks and a preview of the validation against your plan (the summary, the status of each row and one first finding). Pro: every finding of the validation against your plan, related purchase comparisons of GA4 with Meta, TikTok, Google Ads and Microsoft Ads, and the exports, for US$19/month plus applicable taxes.</p>
+<p>Tracklint captures GA4 requests sent to paths ending in <code>/g/collect</code>, Meta Pixel requests sent to <code>facebook.com/tr</code>, and TikTok Pixel event requests sent to <code>/api/v2/pixel</code> or <code>/api/v2/pixel/act</code> on <code>analytics.tiktok.com</code> or its supported regional hosts, as well as Google Ads conversions sent by gtag.js and supported Microsoft Advertising UET events. It checks the requests your browser sends during the journey you record. It does not verify processing inside Google Analytics, Google Ads, Microsoft Advertising, Meta or TikTok, server-to-server integrations or legal compliance.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+  <a class="button ghost" href="../index.html">See what Tracklint checks</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Footer links">
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+      <a href="../refunds.html">Refunds</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta and TikTok are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by Google, Microsoft, Meta or TikTok.</p></div>
+</footer>
+</body>
+</html>

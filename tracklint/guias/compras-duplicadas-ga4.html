@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compras duplicadas en GA4: encuentra la causa · Tracklint</title>
+<meta name="description" content="Por qué GA4 puede contar dos veces un pedido, qué cubre la deduplicación por ID de transacción y cómo encontrar con las DevTools de Chrome la etiqueta que envía la compra de más.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/compras-duplicadas-ga4.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/compras-duplicadas-ga4.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/ga4-duplicate-purchase-events.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/compras-duplicadas-ga4.html">
+<meta property="og:title" content="Compras duplicadas en GA4: encuentra la causa">
+<meta property="og:description" content="Por qué GA4 puede contar dos veces un pedido, qué cubre la deduplicación por ID de transacción y cómo encontrar con las DevTools de Chrome la etiqueta que envía la compra de más.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/ga4-duplicate-purchase-events.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Compras duplicadas en GA4: cómo encontrar la causa en el navegador</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 5 min de lectura</p>
+<p class="lead">Cuando Google Analytics™ 4 muestra más compras o más ingresos de los que registró tu tienda, el primer
+  sospechoso es una compra enviada más de una vez para el mismo pedido. El navegador te muestra cuántas veces se envió,
+  a dónde y qué script la envió.</p>
+
+<h2>Qué deduplica GA4 y qué no</h2>
+<p>El artículo de ayuda de Google
+  <a href="https://support.google.com/analytics/answer/12313109?hl=es">sobre reducir eventos clave duplicados con IDs de
+  transacción</a> dice que GA4 deduplica los eventos de compra con el mismo ID de transacción, y que solo funciona con
+  flujos de datos web. Eso tiene tres consecuencias:</p>
+<ul>
+  <li>Una compra repetida sin <code>transaction_id</code>, o con uno distinto en cada envío, puede contarse otra vez.</li>
+  <li>El mismo ID reutilizado en pedidos distintos hace que GA4 descarte compras reales. Nunca envíes un
+    <code>transaction_id</code> vacío: GA4 deduplica todas las compras que lo lleven.</li>
+  <li>La deduplicación ocurre dentro de GA4. Un activador que se dispara dos veces suele disparar también dos veces las
+    otras etiquetas que dependen de él, como el píxel de Meta.</li>
+</ul>
+
+<h2>Encuentra el duplicado en las DevTools</h2>
+<ol>
+  <li>Abre las DevTools (F12), ve a la pestaña <strong>Red</strong> (Network), marca <strong>Conservar registro</strong>
+    (Preserve log) y filtra por <code>collect</code>.</li>
+  <li>Haz un pedido de prueba. En la página de confirmación, cuenta las peticiones con <code>en=purchase</code>,
+    incluida cada línea de las peticiones POST agrupadas.</li>
+  <li>Compara el ID de medición (<code>tid</code>) y <code>ep.transaction_id</code> de cada una. Dos envíos de este pedido al
+    mismo <code>tid</code> son un duplicado; si comparten el ID de transacción, GA4 puede absorberlo, y si el ID cambia o
+    falta, pueden contabilizarse los dos. El mismo pedido enviado a dos propiedades distintas puede ser intencionado.</li>
+  <li>Mira el <strong>Iniciador</strong> (Initiator) de cada petición (una columna de la pestaña Red y una pestaña en el
+    detalle de la petición): la cadena de scripts que la envió ayuda a distinguir una etiqueta de Google en el código de
+    la web de un contenedor de Google Tag Manager o de la integración propia de una plataforma de tienda.</li>
+  <li>Recarga la página de confirmación y usa atrás y adelante. Si se envía otro evento de compra, has confirmado un envío
+    repetido desde el navegador. Comprueba por separado en GA4 si volvió a contabilizarse.</li>
+  <li>Repite con cada método de pago: algunos vuelven dos veces a la página de confirmación, o por otra URL.</li>
+</ol>
+
+<h2>Causas habituales</h2>
+<ul>
+  <li>La etiqueta de Google instalada dos veces: en el código de la web y en Google Tag Manager, o mediante la
+    integración de una plataforma de tienda y una configuración manual a la vez.</li>
+  <li>Un activador en la página vista de la confirmación en lugar de un evento del dataLayer enviado una vez por
+    pedido.</li>
+  <li>Una aplicación de una sola página que envía otra vez la compra cuando cambia la ruta.</li>
+  <li>La misma compra enviada también desde un servidor (Measurement Protocol), que las DevTools no muestran.</li>
+</ul>
+
+<h2>Cómo corregirlo</h2>
+<ul>
+  <li>Deja una sola instalación por destino.</li>
+  <li>Envía la compra desde un evento del dataLayer que se envíe una vez por pedido, con el mismo
+    <code>transaction_id</code> en todos los envíos.</li>
+  <li>Si la página de confirmación puede volver a cargarse, recuerda qué pedidos ya se enviaron (por ejemplo, en el
+    almacenamiento del navegador) y no los envíes otra vez.</li>
+  <li>Graba de nuevo el recorrido, recarga incluida. La <a href="comprobar-evento-purchase-ga4.html">lista de QA de
+    purchase</a> cubre el resto del evento.</li>
+</ul>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint es un panel de las DevTools de Chrome y Edge que graba las peticiones de GA4 y de los píxeles de Meta y TikTok que captura durante un recorrido, incluido cada evento de las peticiones agrupadas. Con una fila del plan cuyo count es <code>once</code>, avisa de una compra enviada más de una vez al mismo destino con la misma clave (<code>transaction_id</code> en GA4, el ID de pedido o de evento en Meta) o sin clave para distinguir los envíos; el mismo pedido enviado a dos propiedades o píxeles distintos no se marca. Sus revisiones automáticas también marcan páginas vistas, compras, leads y registros repetidos cuando coinciden el nombre del evento, el destino, la página y los parámetros decodificados en un intervalo de hasta 1,5 segundos.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

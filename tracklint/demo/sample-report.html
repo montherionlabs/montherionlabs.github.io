@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>.sample{background:#0B1717;color:#e8f3ef;border-radius:8px;padding:10px 14px;margin:0 0 18px;font-size:14px}.sample a{color:#D9FA52;margin-left:6px}
+@media screen and (max-width:600px) {
+  html body { margin:0; padding:20px; }
+  table { display:block; overflow-x:auto; }
+}
+</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; base-uri 'none'; form-action 'none'"><title>Tracking QA report — montherionlabs.com/tracklint</title>
+<style>
+/* Señal (rediseño r1): presentation only; the evidence, the escaping and the redaction are unchanged. Self-contained (the
+   report's CSP allows no external file): system fonts, Señal colours, white on paper when printed. */
+:root{--ink:#0b1717;--text:#1d302c;--muted:#4f625b;--line:#d4ddd6;--soft:#eef3ee;--paper:#f5f7f4;--deep:#163f3b;--signal:#d9fa52}
+*{box-sizing:border-box}
+body{font:14px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--text);background:var(--paper);margin:0 auto;max-width:1120px;padding:40px 40px 56px;border-top:4px solid var(--signal)}
+h1{font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:800;color:var(--ink);margin:0 0 10px}
+h2{font-size:18px;letter-spacing:-.01em;font-weight:750;color:var(--ink);margin:36px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.meta{color:var(--muted);margin-bottom:18px;font-size:13.5px}.meta b{color:var(--ink);font-weight:650}
+table{border-collapse:collapse;width:100%;margin:8px 0;background:#fff;border:1px solid var(--line)}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}td:last-child{overflow-wrap:anywhere}
+th{background:var(--soft);color:var(--ink);font-weight:650;font-size:12.5px;letter-spacing:.01em}
+tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.ok{background:#e3f5e9;color:#17663a}.bad{background:#fde8e8;color:#9b1c1c}.warn{background:#fff4d6;color:#7a5200}.muted{color:var(--muted)}
+.chip.muted{background:#eef0ee;color:var(--muted)}
+.summary{font-size:15.5px;font-weight:650;color:var(--ink);margin:14px 0}
+.scope{background:#fff;border:1px solid var(--line);border-left:3px solid var(--deep);border-radius:4px;padding:10px 14px;color:var(--muted)}
+code{font:12.5px ui-monospace,'Cascadia Mono',Consolas,monospace;word-break:break-all;color:var(--ink)}
+ul{margin:4px 0;padding-left:18px}li{margin:3px 0}
+.print{float:right;padding:9px 16px;border:1px solid #a8c83a;background:var(--signal);color:var(--ink);border-radius:8px;font:700 13.5px system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer}
+.plan-errors{background:#fde8e8;border-left:3px solid #9b1c1c;border-radius:4px;padding:10px 14px;color:#5c1010;margin:10px 0}
+.sample{background:var(--ink)!important;color:#f5f7f4!important}.sample a{color:var(--signal)!important}
+.plan td:nth-child(3) code{word-break:normal;overflow-wrap:break-word}
+@page{margin:12mm}@media (max-width:600px){body{margin:0;padding:20px}}@media print{.print{display:none}body{background:#fff;border-top:3px solid var(--signal);padding:0;margin:0;max-width:none}h2{break-after:avoid}tr{break-inside:avoid}table{border-color:#ccd6cf}
+.plan tr:has(li:nth-child(6)){break-inside:auto}li{break-inside:avoid}
+table.ev,table.ev tbody,table.ev tr,table.ev td{display:block}table.ev{border:0;background:none}table.ev tr:first-child{display:none}
+table.ev tr{padding:9px 0 10px;border-bottom:1px solid var(--line)}table.ev td{border:0;padding:0}
+table.ev td:nth-child(-n+4){display:inline;margin-right:10px;font-weight:650;color:var(--ink)}table.ev td:first-child::before{content:"#"}
+table.ev td:nth-child(3) br{display:none}table.ev td:nth-child(3) code{margin-left:6px;font-weight:400}table.ev td:nth-child(4)::after{content:"\A";white-space:pre}
+table.ev td:nth-child(5),table.ev td:nth-child(6){display:inline;margin-right:16px;color:var(--muted);font-size:13px}
+table.ev td[data-label]::before{content:attr(data-label) ": ";color:var(--muted)}
+table.ev td:last-child{display:block;margin-top:5px;padding-left:14px;border-left:2px solid var(--line)}}
+</style></head><body>
+<p class="sample">Sample report — fictional demo data. These requests were sent to the demo endpoint, not to Google or Meta. The four Meta rows are intentionally not observed.<a href="./">Back to the demo shop</a></p>
+
+<button class="print" onclick="window.print()">Print / save as PDF</button>
+<h1>Tracking QA report</h1><div class="meta"><b>Site:</b> montherionlabs.com/tracklint · <b>Date:</b> 11/26/2026, 5:40:17 PM · <b>Plan:</b> E-commerce (GA4 + Meta)</div>
+<p class="scope">Scope: this report covers only the requests sent by this browser during the recorded journey. It does not verify processing in Google, Microsoft, Meta or TikTok, server-side tagging, or legal compliance.</p>
+<p class="summary">2 pass · 2 fail · 0 to review · 4 not observed</p>
+<h2>Validation</h2><table class="plan"><tr><th>Status</th><th>Platform</th><th>Event</th><th>Events</th><th>Findings</th></tr>
+<tr><td><span class="chip ok">Pass</span></td><td>GA4</td><td><code>view_item</code><br><span class="muted">Product page</span></td><td>#1</td><td>—</td></tr>
+<tr><td><span class="chip ok">Pass</span></td><td>GA4</td><td><code>add_to_cart</code><br><span class="muted">Add to cart</span></td><td>#2</td><td>—</td></tr>
+<tr><td><span class="chip bad">Fail</span></td><td>GA4</td><td><code>begin_checkout</code><br><span class="muted">Checkout start</span></td><td>#3</td><td><ul><li><span class="chip bad">Error</span> Missing parameter items <span class="muted">(#3)</span></li></ul></td></tr>
+<tr><td><span class="chip bad">Fail</span></td><td>GA4</td><td><code>purchase</code><br><span class="muted">Order confirmation</span></td><td>#4, #5</td><td><ul><li><span class="chip bad">Error</span> Sent 2 times with the same key SS-1042 <span class="muted">(#4, #5)</span></li></ul></td></tr>
+<tr><td><span class="chip muted">Not observed</span></td><td>Meta</td><td><code>ViewContent</code><br><span class="muted">Product page</span></td><td>—</td><td><ul><li><span class="muted">Go through the page where it should fire, then check again.</span></li></ul></td></tr>
+<tr><td><span class="chip muted">Not observed</span></td><td>Meta</td><td><code>AddToCart</code><br><span class="muted">Add to cart</span></td><td>—</td><td><ul><li><span class="muted">Go through the page where it should fire, then check again.</span></li></ul></td></tr>
+<tr><td><span class="chip muted">Not observed</span></td><td>Meta</td><td><code>InitiateCheckout</code><br><span class="muted">Checkout start</span></td><td>—</td><td><ul><li><span class="muted">Go through the page where it should fire, then check again.</span></li></ul></td></tr>
+<tr><td><span class="chip muted">Not observed</span></td><td>Meta</td><td><code>Purchase</code><br><span class="muted">Order confirmation. Add event_id if you also use the Conversions API</span></td><td>—</td><td><ul><li><span class="muted">Go through the page where it should fire, then check again.</span></li></ul></td></tr>
+</table>
+<h2>Automatic checks</h2><ul><li><span class="chip warn">Warning</span> purchase fired twice within 1.5 s with identical data <span class="muted">(#4, #5)</span></li></ul>
+<h2>Evidence: recorded events</h2><table class="ev"><tr><th>#</th><th>Time</th><th>Platform / ID</th><th>Event</th><th>Page</th><th>Consent when sent</th><th>Parameter</th></tr>
+<tr><td>1</td><td>17:40:17.197</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>view_item</code></td><td data-label="Page"><code>/demo/</code></td><td data-label="Consent when sent">unknown</td><td><code>client_id</code>=(redacted)<br><code>session_id</code>=(redacted)<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
+<tr><td>2</td><td>17:40:18.669</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>add_to_cart</code></td><td data-label="Page"><code>/demo/</code></td><td data-label="Consent when sent">unknown</td><td><code>client_id</code>=(redacted)<br><code>session_id</code>=(redacted)<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
+<tr><td>3</td><td>17:40:19.288</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>begin_checkout</code></td><td data-label="Page"><code>/demo/</code></td><td data-label="Consent when sent">unknown</td><td><code>client_id</code>=(redacted)<br><code>session_id</code>=(redacted)<br><code>currency</code>=USD<br><code>value</code>=59.9</td></tr>
+<tr><td>4</td><td>17:40:19.902</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>purchase</code></td><td data-label="Page"><code>/demo/</code></td><td data-label="Consent when sent">unknown</td><td><code>client_id</code>=(redacted)<br><code>session_id</code>=(redacted)<br><code>transaction_id</code>=SS-1042<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>shipping</code>=4.95<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
+<tr><td>5</td><td>17:40:20.719</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>purchase</code></td><td data-label="Page"><code>/demo/</code></td><td data-label="Consent when sent">unknown</td><td><code>client_id</code>=(redacted)<br><code>session_id</code>=(redacted)<br><code>transaction_id</code>=SS-1042<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>shipping</code>=4.95<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
+</table>
+<p class="muted">Generated with Tracklint 0.5.1</p></body></html>

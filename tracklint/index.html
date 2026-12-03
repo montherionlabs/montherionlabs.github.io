@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracklint — Tracking QA for GA4, Google Ads, Microsoft Ads, Meta &amp; TikTok</title>
+<meta name="description" content="Tracklint inspects captured GA4, Google Ads, Microsoft Ads, Meta and TikTok requests in DevTools. Check them against your plan and review the findings and their evidence.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:title" content="Tracklint — Tracking QA for GA4, Google Ads, Microsoft Ads, Meta &amp; TikTok">
+<meta property="og:description" content="Tracklint inspects captured GA4, Google Ads, Microsoft Ads, Meta and TikTok requests in DevTools. Check them against your plan and review the findings and their evidence.">
+<link rel="icon" href="img/favicon-senal.png">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/es.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="index.html"><img class="logo-light" src="img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="index.html#problems">What it catches</a><a href="index.html#how">How it works</a><a href="pro.html">Pro</a><a href="guides/">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="es.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="index.html#problems">What it catches</a><a href="index.html#how">How it works</a><a href="pro.html">Pro</a><a href="guides/">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="hero">
+  <div class="shell">
+    <p class="eyebrow"><i aria-hidden="true"></i>Extension for Chrome and Edge · DevTools</p>
+    <h1>Find what’s wrong<br class="br-wide"> with your tracking.</h1>
+    <p class="lead">Tracklint inspects captured GA4, Google Ads, Microsoft Ads, Meta and TikTok requests in DevTools. Check them against your plan and review the findings and their evidence.</p>
+    <div class="buttons">
+      <a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome — free<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      <a class="button button-outline" href="https://microsoftedge.microsoft.com/addons/detail/ffnemnajcjkiifnjdlldeeckgkgnaghn">Add to Edge</a>
+      <a class="text-link" href="demo/">See the demo<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    </div>
+    <p class="note">Free to inspect. Pro when you need every finding and the report.</p>
+  </div>
+  <figure class="shell product product-hero">
+    <div class="frame"><picture><source media="(max-width: 1199px)" srcset="img/panel-problemas-en-detalle.png" width="560" height="880"><img src="img/panel-problemas-en.png" alt="Tracklint’s Problems view: 3 errors, 2 warnings and 1 note. First finding: missing transaction_id in purchase." width="2200" height="1400" fetchpriority="high"></picture></div>
+    <figcaption><span class="only-wide">The real panel, recording a lab store. Fictional IDs and data.</span><span class="only-narrow">Panel detail. The real panel, recording a lab store. Fictional IDs and data. <a href="img/panel-problemas-en.png">Open full screenshot</a></span></figcaption>
+  </figure>
+  <div class="shell"><ul class="facts"><li><b>5</b><span>platforms decoded</span><small>GA4, Google Ads, Microsoft Ads, Meta, TikTok</small></li><li><b>1</b><span>permission requested</span><small>storage</small><a class="fact-link" href="#what-it-reads">What Tracklint reads</a></li><li><b>0</b><span>accounts needed to inspect</span><small>install and open DevTools</small></li><li><b>2</b><span>desktop browsers</span><small>Chrome and Edge</small></li><li><b>2</b><span>languages</span><small>English and Spanish</small></li></ul></div>
+</section>
+<section class="band band-ink" id="problems">
+  <div class="shell">
+    <div class="heading"><p class="eyebrow"><i aria-hidden="true"></i>What it catches</p><h2>Six checks, with evidence.</h2><p>Review findings in Problems and open related events when available.</p></div>
+    <ul class="findings"><li class="finding"><div class="finding-tags"><span class="ptag ptag-ga4" role="img" aria-label="Google Analytics 4">GA4</span><span class="ptag ptag-microsoft_ads" role="img" aria-label="Microsoft Advertising UET">UET</span><span class="plan-badge">With your plan</span></div><h3>The same order, sent twice</h3><p>When your plan requires one send, it flags repeated purchases with the same ID and destination. It does not confirm how the platform counts them.</p><code>purchase · transaction_id T-1 · ×2</code></li><li class="finding"><div class="finding-tags"><span class="ptag ptag-ga4" role="img" aria-label="Google Analytics 4">GA4</span><span class="ptag ptag-microsoft_ads" role="img" aria-label="Microsoft Advertising UET">UET</span><span class="ptag ptag-meta" role="img" aria-label="Meta Pixel">META</span></div><h3>Personal data in a parameter</h3><p>An email address sent in a parameter is flagged as possible personal data.</p><code>event_label: ana.demo@example.com</code></li><li class="finding"><div class="finding-tags"><span class="ptag ptag-ga4" role="img" aria-label="Google Analytics 4">GA4</span><span class="ptag ptag-meta" role="img" aria-label="Meta Pixel">META</span><span class="ptag ptag-tiktok" role="img" aria-label="TikTok Pixel">TTK</span><span class="plan-badge">With your plan</span></div><h3>A required parameter is missing</h3><p>Your plan says begin_checkout needs items. The request arrived without them.</p><code>begin_checkout · items → missing</code></li><li class="finding"><div class="finding-tags"><span class="ptag ptag-ga4" role="img" aria-label="Google Analytics 4">GA4</span></div><h3>A currency written the wrong way</h3><p>Flags lowercase codes and codes absent from Tracklint’s ISO 4217 list.</p><code>currency: &quot;usd&quot;</code></li><li class="finding"><div class="finding-tags"><span class="ptag ptag-meta" role="img" aria-label="Meta Pixel">META</span><span class="plan-badge">With your plan</span></div><h3>Sent while consent was denied</h3><p>When your plan requires ad_storage, it flags Meta events sent with that signal denied. If the timing cannot be established, it asks for review.</p><code>ad_storage: denied → Purchase</code></li><li class="finding is-pro"><div class="finding-tags"><span class="ptag ptag-ga4" role="img" aria-label="Google Analytics 4">GA4</span><span class="ptag ptag-google_ads" role="img" aria-label="Google Ads">GADS</span><span class="pro-badge">Pro</span></div><h3>Different amounts or currencies</h3><p>Compares purchases it can relate. Shipping or tax may explain an amount difference; review what each value includes.</p><code>T-1 · GA4 59.90 USD · Google Ads 64.85 USD</code></li></ul>
+    <p class="access-note">Free includes automatic checks and a plan preview: summary, every row’s status and one first finding in total. Pro shows all plan findings, purchase comparisons and exports.</p>
+  </div>
+</section>
+<section class="band" id="how">
+  <div class="shell how how-r2">
+    <div class="how-copy">
+      <p class="eyebrow"><i aria-hidden="true"></i>How it works</p>
+      <h2>Capture. Compare. Hand over.</h2>
+      <ol class="steps"><li><span class="step-n">01</span><h3>See what was sent.</h3><p>Inspect captured GA4, Meta and TikTok requests, Google Ads conversions and supported Microsoft Advertising UET events, with available parameters and consent signals.</p></li><li><span class="step-n">02</span><h3>Compare it with the plan.</h3><p>Start with an editable template or your CSV. Review required parameters, rules, duplicates and events not observed.</p></li><li><span class="step-n">03</span><h3>Show what you checked.</h3><p>With Pro, export an HTML report you can print to PDF and a CSV of findings. Review the evidence before sharing.</p></li></ol>
+    </div>
+    <figure class="product product-wide">
+      <div class="frame"><picture><source media="(max-width: 1059px)" srcset="img/panel-eventos-en-detalle.png" width="560" height="880"><img src="img/panel-eventos-en.png" alt="Details of GA4 purchase event #19: transaction_id is missing and currency contains lowercase usd." width="1920" height="1240" loading="lazy"></picture></div>
+      <figcaption><span class="only-wide">Events grouped by page, with their related findings.</span><span class="only-narrow">Panel detail. Events grouped by page, with their related findings. <a href="img/panel-eventos-en.png">Open full screenshot</a></span></figcaption>
+    </figure>
+  </div>
+</section>
+<section class="band band-soft" id="pricing">
+  <div class="shell">
+    <div class="heading"><p class="eyebrow"><i aria-hidden="true"></i>Pricing</p><h2>Start for free.<br>Deliver with Pro.</h2><p>An individual license for the specialist doing the work.</p></div>
+    <div class="pricing-grid"><article class="price-card"><div class="plan-label"><h3>Free</h3><span>No time limit</span></div><p>Get a clear view of the browser requests.</p><div class="price"><small>US$</small>0<span>No time limit</span></div><ul class="check-list"><li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Live event inspector and dataLayer viewer</li><li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Consent timeline and automatic checks, privacy included</li><li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Validation summary and status of every plan row</li><li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>One first validation finding, when present</li></ul><a class="button button-outline" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Install for free<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></article><article class="price-card pro-card"><div class="plan-label"><h3>Pro</h3><span>FOR CLIENT WORK</span></div><p>Review every finding. Deliver the report.</p><div class="price"><small>US$</small>19<span>/ month</span></div><p class="tax-note">Plus applicable taxes.</p><ul class="check-list"><li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Everything in Free</li><li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>All plan-validation findings</li><li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Related purchase comparison: GA4 with Meta, TikTok, Google Ads and Microsoft Ads</li><li><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>HTML report for PDF printing and findings CSV</li></ul><a class="button button-signal" href="https://checkout.freemius.com/app/39719/plan/68258/licenses/1/">Get Tracklint Pro<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><p class="plan-fine">One person per license. Cancel anytime. 14-day guarantee on each payment. <a href="refunds.html">Refunds</a> · <a href="terms.html">Terms</a></p></article></div>
+  </div>
+</section>
+<section class="band">
+  <div class="shell split">
+    <div class="heading"><p class="eyebrow"><i aria-hidden="true"></i>Privacy and limits</p><h2>Analysis in your browser.<br>Clear about its limits.</h2></div>
+    <div class="privacy"><h3 id="what-it-reads">What Tracklint reads</h3><p>Tracklint requests only the storage permission. While DevTools is open, it uses DevTools APIs to inspect requests and consent signals in the inspected tab, and observe entries in the selected dataLayer in its main frame. It does not request host permissions or the cookies permission.</p><p>Tracklint does not send the tracking data it inspects elsewhere. No account is needed to inspect. License activation, checks and release use Freemius.</p><a class="text-link" href="privacy.html">Read the privacy policy<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><p class="scope-note">Tracklint checks captured browser requests. It does not verify processing inside Google, Microsoft, Meta or TikTok, server-to-server traffic, or legal compliance.</p><p class="scope-note">Tracklint 0.5.1 tests, in Chrome 157 and Edge 157: Google Ads with gtag.js and with GTM in preview, on test pages; Microsoft Advertising UET with the official bat.js on test pages, including cookieless mode and two tags with the same order; the dataLayer viewer on test pages, with GTM in preview and on a local WooCommerce 11.2.1 store with GTM4WP 2.0.6. Consent was emulated on the test pages. The official Google for WooCommerce plugin, real consent plugins and Shopify remain untested. Enhanced conversions data is not specifically interpreted.</p><p class="scope-note">Microsoft Advertising UET: Tracklint reads pageLoad and custom events on supported paths at bat.bing.com and bat.bing.net; other recognised requests appear as auxiliary detections. If bat.js changes a value before sending it, Tracklint shows the sent value without reconstructing the original. It does not verify attribution or conversions counted by Microsoft Advertising. The dataLayer viewer observes accessible entries of the selected array in the main frame while DevTools is open: entries may be missed during navigation; iframes, workers and Shopify’s event bus are not observed; and an observed push does not establish a sent request or a conversion.</p></div>
+  </div>
+</section>
+<section class="band band-line">
+  <div class="shell split">
+    <div class="heading"><p class="eyebrow"><i aria-hidden="true"></i>Questions</p><h2>Before you start.</h2></div>
+    <div class="faq-list"><details><summary>Do I need a tracking plan?<span aria-hidden="true">＋</span></summary><p>You can start with an editable template for e-commerce, e-commerce with consent, lead generation, GA4 alone, Google Ads, Microsoft Ads UET or TikTok. You can also use a CSV in Tracklint’s supported format.</p></details><details><summary>What can I try without paying?<span aria-hidden="true">＋</span></summary><p>The inspector, dataLayer viewer, consent timeline, automatic checks and validation preview have no time limit. The preview shows the summary, every plan row’s status and one first finding. Pro unlocks all findings, related purchase comparison and exports.</p></details><details><summary>Can an agency use Tracklint?<span aria-hidden="true">＋</span></summary><p>Yes, individual specialists can use it on client projects. The current Pro subscription is for one person, on the number of browsers shown at checkout. Shared workspaces, central license management and team permissions are not included.</p></details><details><summary>Does it verify server-side tracking?<span aria-hidden="true">＋</span></summary><p>It can inspect browser requests to a first-party tagging endpoint when the path remains /g/collect. It does not see server-to-server traffic, including the Conversions API and the TikTok Events API, or verify processing inside GA4, Google Ads, Microsoft Advertising, Meta or TikTok.</p></details><details><summary>Where is the extension available?<span aria-hidden="true">＋</span></summary><p>Tracklint is available in the Chrome Web Store except in the European Union, the European Economic Area and the United Kingdom. It is also available in Microsoft Edge Add-ons. Use Chrome or Microsoft Edge on a computer to inspect requests.</p></details></div>
+  </div>
+</section>
+<section class="band band-line">
+  <div class="shell">
+    <div class="heading heading-row"><div><p class="eyebrow"><i aria-hidden="true"></i>Field notes</p><h2>Make the next check count.</h2></div><a class="text-link" href="guides/">All guides<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+    <div class="guide-grid"><a class="guide" href="guides/check-ga4-purchase-event.html"><span class="guide-top"><span>01 / Purchase events</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span><h3>A practical GA4 purchase checklist</h3><span class="guide-bottom" aria-hidden="true">TRACKLINT / FIELD NOTES</span></a><a class="guide" href="guides/check-consent-mode-v2.html"><span class="guide-top"><span>02 / Consent signals</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span><h3>Read Consent Mode in the browser</h3><span class="guide-bottom" aria-hidden="true">TRACKLINT / FIELD NOTES</span></a><a class="guide" href="guides/write-a-tracking-plan-csv.html"><span class="guide-top"><span>03 / Measurement plans</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span><h3>Write a plan you can validate</h3><span class="guide-bottom" aria-hidden="true">TRACKLINT / FIELD NOTES</span></a></div>
+  </div>
+</section>
+<section class="band band-ink end">
+  <div class="shell">
+    <h2>Your next review<br>starts in DevTools.</h2>
+    <p>Your plan. The events. The evidence that connects them.</p>
+    <div class="buttons">
+      <a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome — free<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      <a class="button button-outline-light" href="https://microsoftedge.microsoft.com/addons/detail/ffnemnajcjkiifnjdlldeeckgkgnaghn">Add to Edge</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"><p>Tracking QA, from capture to handover.</p></div>
+    <nav aria-label="Footer links"><a href="guides/">Guides</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="refunds.html">Refunds</a><a href="mailto:studio@montherionlabs.com">Contact & support</a></nav>
+  </div>
+  <div class="shell foot-legal"><span>© 2026 Montherion Labs</span><p>Google Analytics, Google Ads, Google Tag Manager, Microsoft Advertising, Meta and TikTok are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by Google, Microsoft, Meta or TikTok.</p></div>
+</footer>
+</body>
+</html>

@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://montherionlabs.com/sitemap.xml
+Sitemap: https://montherionlabs.com/tracklint/sitemap.xml

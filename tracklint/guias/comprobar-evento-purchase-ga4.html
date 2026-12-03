@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo comprobar purchase en GA4 · Tracklint</title>
+<meta name="description" content="Comprueba los parámetros de purchase en GA4, interpreta las peticiones en Chrome DevTools y detecta errores de importe, moneda y duplicación.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/comprobar-evento-purchase-ga4.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/comprobar-evento-purchase-ga4.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/check-ga4-purchase-event.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/comprobar-evento-purchase-ga4.html">
+<meta property="og:title" content="Cómo comprobar purchase en GA4">
+<meta property="og:description" content="Comprueba los parámetros de purchase en GA4, interpreta las peticiones en Chrome DevTools y detecta errores de importe, moneda y duplicación.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/check-ga4-purchase-event.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Cómo comprobar el evento purchase de GA4: lista de QA</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 5 min de lectura</p>
+<p class="lead">El evento <code>purchase</code> alimenta los informes de ecommerce de Google Analytics™ 4 y, a menudo,
+  las conversiones que usas en Google Ads. Un error aquí (una moneda que falta, un pedido duplicado, un importe que
+  suma el envío dos veces) sale caro y cuesta verlo en los informes. Esta lista te dice qué mirar y dónde.</p>
+
+<h2>Qué necesita una compra</h2>
+<p>La documentación de ecommerce de Google indica estos parámetros para <code>purchase</code>:</p>
+<ul>
+  <li><code>transaction_id</code>: un ID único del pedido. Obligatorio.</li>
+  <li><code>value</code>: el valor monetario del evento, como número.</li>
+  <li><code>currency</code>: un código ISO 4217 de tres letras, como <code>MXN</code>, <code>USD</code> o
+    <code>EUR</code>. Obligatorio si envías <code>value</code>.</li>
+  <li><code>items</code>: los productos comprados. Obligatorio; cada producto debe incluir un <code>item_id</code> o un
+    <code>item_name</code>. Se recomiendan <code>price</code> y <code>quantity</code>; si falta <code>quantity</code>,
+    GA4 usa 1.</li>
+  <li>Opcionales: <code>tax</code>, <code>shipping</code> y <code>coupon</code>, entre otros.</li>
+</ul>
+<p>En GA4, <code>value</code> debe ser la suma de precio × cantidad de los productos, sin impuestos ni envío, que van en
+  <code>tax</code> y <code>shipping</code>. Si Meta registra el total del pedido, compara importes equivalentes antes de
+  diagnosticar una diferencia.</p>
+
+<h2>Dónde verla en Chrome</h2>
+<ol>
+  <li>Abre las DevTools (F12), ve a la pestaña <strong>Red</strong> (Network) y escribe <code>collect</code> en el
+    filtro.</li>
+  <li>Haz un pedido de prueba. Busca una petición a una ruta <code>/g/collect</code> con <code>en=purchase</code> entre
+    sus parámetros. Con etiquetado del lado del servidor puede ir a tu propio dominio, y normalmente mantiene esa
+    ruta.</li>
+  <li>Lee los parámetros: <code>ep.</code> marca los parámetros de texto (<code>ep.transaction_id</code>),
+    <code>epn.</code> los numéricos (<code>epn.value</code>, <code>epn.shipping</code>), <code>cu</code> es la moneda y
+    <code>pr1</code>, <code>pr2</code>… son los productos, con campos como <code>id</code>, <code>nm</code>,
+    <code>pr</code> (precio) y <code>qt</code> (cantidad) separados por <code>~</code>:
+    <code>pr1=idSKU-1~nmCamiseta~pr59.9~qt1</code>.</li>
+  <li>GA4 envía a menudo varios eventos en una sola petición POST, uno por línea del cuerpo. Revisa el cuerpo de la
+    petición, no solo la URL.</li>
+</ol>
+<p>Tag Assistant te ayuda a revisar qué etiquetas se ejecutan y su estado de consentimiento. DebugView muestra los
+  eventos que recibe GA4 con el modo de depuración activado; el consentimiento y los controles de privacidad pueden
+  impedir que aparezcan algunos.</p>
+
+<h2>Lista de comprobación</h2>
+<ul>
+  <li>La compra se envía <strong>una sola vez por pedido y destino</strong>; recargar la página de confirmación no
+    vuelve a enviarla.</li>
+  <li><code>transaction_id</code> está presente y es distinto en cada pedido.</li>
+  <li><code>value</code> es un número coherente con la compra, sin separadores de miles ni símbolos de moneda. Puede ser
+    0 en un pedido gratuito (la plantilla de Tracklint exige value &gt; 0, pero es una regla editable del plan).</li>
+  <li><code>currency</code> es un código válido de tres letras, el mismo con el que cobra tu tienda.</li>
+  <li>Cada producto tiene un ID o un nombre, y <code>value</code> es la suma de precio × cantidad de los productos.</li>
+  <li>Ningún dato personal en los parámetros ni en las URL: emails, nombres o teléfonos no deben llegar a GA4.</li>
+  <li>La petición va al ID de medición correcto (<code>tid</code>).</li>
+  <li>Con un banner de cookies, la compra sigue tu configuración de consentimiento (mira la
+    <a href="comprobar-consent-mode-v2.html">guía de Consent Mode v2</a>).</li>
+</ul>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint es un panel de las DevTools de Chrome y Edge que graba las peticiones de GA4 y de los píxeles de Meta y TikTok de un recorrido y las comprueba contra tu plan de medición o una plantilla predefinida (la de e-commerce incluye <code>purchase</code>): parámetros obligatorios, reglas editables como value &gt; 0, formato de moneda y que cada producto tenga ID, cuántas veces puede enviarse un evento y eventos enviados a un ID que no está en el plan. Sus revisiones automáticas marcan emails enviados en parámetros, importes que no son números y un value de GA4 que no es la suma de los productos.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

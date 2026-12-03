@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist de QA de tracking de GA4 · Tracklint</title>
+<meta name="description" content="Revisa GA4 en el navegador: ID de medición, páginas vistas, comercio electrónico, consentimiento y datos personales. Confirma el procesamiento en Analytics.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/checklist-qa-tracking-ga4.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/checklist-qa-tracking-ga4.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/ga4-tracking-qa-checklist.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/checklist-qa-tracking-ga4.html">
+<meta property="og:title" content="Checklist de QA de tracking de GA4">
+<meta property="og:description" content="Revisa GA4 en el navegador: ID de medición, páginas vistas, comercio electrónico, consentimiento y datos personales. Confirma el procesamiento en Analytics.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/ga4-tracking-qa-checklist.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Checklist de QA del tracking de GA4 antes de publicar una web</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 6 min de lectura</p>
+<p class="lead">Una configuración de Google Analytics™ 4 puede parecer correcta durante días antes de que alguien note en
+  los informes un evento que falta o una compra duplicada. Esta lista cubre lo que puedes verificar desde el navegador
+  antes de publicar una web, o tras cualquier cambio en sus etiquetas, y lo que solo puede confirmar GA4.</p>
+
+<h2>Antes de empezar</h2>
+<ul>
+  <li>Escribe lo que debería pasar: los eventos de cada página y acción, sus parámetros y el consentimiento que necesita
+    cada uno. Basta con un plan de medición en una hoja de cálculo; nuestras
+    <a href="https://github.com/montherionlabs/tracking-plan-templates">plantillas CSV (CC0)</a> sirven de punto de
+    partida.</li>
+  <li>Prueba en un perfil de navegador nuevo o en una sesión nueva de incógnito después de cerrar todas las ventanas de incógnito abiertas, sin bloqueadores de anuncios, para que las
+    cookies y decisiones de consentimiento anteriores no cambien el resultado.</li>
+  <li>Abre las DevTools (F12), ve a la pestaña <strong>Red</strong> (Network), marca <strong>Conservar registro</strong>
+    (Preserve log) y filtra por <code>collect</code>.</li>
+</ul>
+
+<h2>1. La propiedad correcta</h2>
+<ul>
+  <li>Cada petición de GA4 lleva el ID de medición en <code>tid</code>. Debe ser el flujo de datos web previsto para la
+    web que pruebas: un ID de pruebas en la web publicada, o al revés, mezcla datos entre propiedades.</li>
+  <li>Si aparece más de un ID de medición, asegúrate de que cada uno es intencionado (por ejemplo, una segunda propiedad
+    para una región o una agencia).</li>
+</ul>
+
+<h2>2. Páginas vistas</h2>
+<ul>
+  <li><code>page_view</code> se envía una vez por carga de página. Dos páginas vistas idénticas suelen indicar que la
+    etiqueta de Google está instalada dos veces, por ejemplo en el código de la web y en Google Tag Manager.</li>
+  <li>En una aplicación de una sola página, la medición mejorada de GA4 puede enviar una página vista con los cambios
+    del historial del navegador. Si tu código también envía una en cada cambio de ruta, cada página virtual cuenta
+    dos veces.</li>
+  <li>La URL (<code>dl</code>) y el título (<code>dt</code>) de la página son correctos y no contienen correos, nombres
+    ni otros datos personales, por ejemplo en los parámetros de la URL.</li>
+</ul>
+
+<h2>3. Eventos clave</h2>
+<ul>
+  <li>Cada acción que mides (un formulario de contacto, un registro, una compra) envía su evento una vez, con el nombre
+    exacto de tu plan. Los nombres de evento de GA4 distinguen mayúsculas y minúsculas: <code>Purchase</code> y
+    <code>purchase</code> son eventos distintos.</li>
+  <li>Los eventos que marcas como eventos clave en GA4 usan exactamente esos nombres.</li>
+  <li>Recarga las páginas de agradecimiento y usa los botones de atrás y adelante: el evento no debe enviarse otra
+    vez.</li>
+</ul>
+
+<h2>4. Parámetros de comercio electrónico</h2>
+<ul>
+  <li><code>currency</code> (<code>cu</code> en la petición) es un código ISO 4217 de tres letras siempre que se envía
+    <code>value</code>.</li>
+  <li><code>value</code> (<code>epn.value</code>) es un número, sin símbolos de moneda ni separadores de miles.</li>
+  <li>Los productos (<code>pr1</code>, <code>pr2</code>…) tienen un <code>item_id</code> o un <code>item_name</code>, y
+    cada compra tiene su propio <code>transaction_id</code>. La <a href="comprobar-evento-purchase-ga4.html">lista de
+    QA de purchase</a> cubre los detalles.</li>
+</ul>
+
+<h2>5. Consentimiento</h2>
+<ul>
+  <li>El estado predeterminado de Consent Mode se establece antes de ejecutar las etiquetas de medición o de que otro código utilice o actualice el consentimiento. Las actualizaciones reflejan la decisión del visitante.</li>
+  <li>En Consent Mode avanzado, GA4 puede enviar pings sin cookies mientras <code>analytics_storage</code> está denegado. Revisa <code>gcs</code> y <code>gcd</code> cuando estén presentes y confirma el estado efectivo del consentimiento en Tag Assistant. En el modo básico, las etiquetas permanecen bloqueadas mientras el consentimiento necesario esté denegado.</li>
+  <li>Repite el recorrido aceptando y rechazando las cookies. Consulta
+    <a href="comprobar-consent-mode-v2.html">cómo comprobar Consent Mode v2</a>.</li>
+</ul>
+
+<h2>6. Datos personales</h2>
+<ul>
+  <li>Ningún correo, teléfono ni nombre en los parámetros, URL o títulos de página enviados a GA4: las políticas de
+    Google no permiten enviar a Analytics información que identifique personalmente a alguien.</li>
+  <li>Vigila los formularios que ponen el correo en la URL de la página siguiente y las páginas de búsqueda interna cuya
+    URL incluye lo que escribió el visitante.</li>
+</ul>
+
+<h2>7. Lo que solo GA4 puede confirmar</h2>
+<p>El navegador muestra lo que se envió, no lo que GA4 hizo con ello. Con el modo de depuración activado, usa DebugView para comprobar los eventos recibidos, teniendo en cuenta que el consentimiento analítico denegado o los controles de privacidad del navegador pueden impedir que aparezcan; revisa los filtros de datos y las reglas de tráfico interno; y mira los informes estándar
+  cuando los datos estén procesados, algo que según Google puede tardar de 24 a 48 horas.</p>
+
+<h2>Cierre</h2>
+<p>Para cada punto, anota qué comprobaste, en qué página y navegador, y el resultado. Una lista de hallazgos, cada uno
+  con la petición que lo demuestra, es más fácil de entregar al cliente o al desarrollador que lo corrige.</p>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint es un panel de las DevTools de Chrome y Edge que convierte buena parte de esta lista en una sola grabación. Lista las peticiones de GA4 y de los píxeles de Meta y TikTok que captura durante el recorrido, decodificadas, y las comprueba contra tu plan: eventos previstos que no se observaron en la grabación, parámetros obligatorios, reglas como el formato de la moneda o value &gt; 0, cuántas veces puede enviarse cada evento y el consentimiento de los eventos que lo necesitan. Sus revisiones automáticas marcan importes que no son números, códigos de moneda fuera de su lista, un value de GA4 que no es la suma de los productos, y páginas vistas o conversiones estándar enviadas dos veces con datos idénticos en hasta 1,5 segundos. Con Pro puedes exportar los hallazgos como informe HTML o archivo CSV.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

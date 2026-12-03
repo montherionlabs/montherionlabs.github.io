@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe de QA de tracking para clientes: entrega de GA4 y Meta · Tracklint</title>
+<meta name="description" content="Qué probar antes de entregar el tracking de GA4 y del píxel de Meta, qué pruebas incluir en el informe de QA y cómo explicar su alcance para que el cliente sepa qué se comprobó y qué no.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/informe-qa-tracking-para-clientes.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/informe-qa-tracking-para-clientes.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/tracking-qa-report-for-clients.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/informe-qa-tracking-para-clientes.html">
+<meta property="og:title" content="Informe de QA de tracking para clientes: entrega de GA4 y Meta">
+<meta property="og:description" content="Qué probar antes de entregar el tracking de GA4 y del píxel de Meta, qué pruebas incluir en el informe de QA y cómo explicar su alcance para que el cliente sepa qué se comprobó y qué no.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/tracking-qa-report-for-clients.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Cómo entregar a tu cliente el QA del tracking de GA4 y del píxel de Meta</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 6 min de lectura</p>
+<p class="lead">Una entrega de tracking sin pruebas suele volver semanas después como "los números no cuadran". Un informe de QA breve da a esa conversación un punto de partida concreto: el plan acordado, los recorridos probados, los
+  resultados y las limitaciones pendientes.</p>
+
+<h2>1. Acordad el plan antes de probar</h2>
+<p>Escribe los eventos que debe enviar la web y qué debe llevar cada uno: plataforma, nombre exacto del evento,
+  parámetros obligatorios, reglas de valores, cuántas veces puede enviarse y qué consentimiento necesita. Guárdalo en
+  un archivo que el cliente pueda leer y tú puedas versionar, como un CSV (mira <a
+  href="escribir-plan-de-medicion-csv.html">cómo escribir un plan de medición en CSV</a>). Si el cliente nunca acordó un
+  plan, el informe solo puede decir qué se envió, no si está bien.</p>
+
+<h2>2. Haz los recorridos que importan</h2>
+<ul>
+  <li><strong>El recorrido de compra</strong>: página de producto, añadir al carrito, inicio del pago y compra, con un
+    pedido cuyo ID de transacción apuntes. Usa el modo de prueba del proveedor de pagos o un pedido de prueba cuando exista.
+    Utiliza el proceso de compra de prueba documentado por el proveedor y anota sus diferencias respecto a producción.
+    Coordina cualquier cambio al modo de prueba en una tienda activa: puede impedir que los clientes hagan pagos reales.</li>
+  <li><strong>Otra vez la página de gracias</strong>: recárgala o vuelve a ella, porque una compra enviada dos veces es
+    uno de los problemas más frecuentes (mira <a href="compras-duplicadas-ga4.html">compras duplicadas en GA4</a>).</li>
+  <li><strong>Formularios de contacto</strong>, si los hay: un envío válido y otro con un error de validación.</li>
+  <li><strong>Consentimiento</strong>: una visita nueva sin elección guardada, una en la que se rechaza y otra en la que
+    se acepta, si la web tiene banner de cookies (mira <a href="comprobar-consent-mode-v2.html">cómo comprobar Consent
+    Mode v2 en el navegador</a>).</li>
+</ul>
+
+<h2>3. Pon las pruebas en el informe</h2>
+<ul>
+  <li><strong>Contexto</strong>: web y entorno (pruebas o producción), fecha, navegador y versión del plan.</li>
+  <li><strong>Una línea por evento del plan</strong>: estado (pasa, falla, por revisar, no observado) y, en cada
+    problema, qué se esperaba, qué se envió y en qué petición.</li>
+  <li><strong>Importes y duplicados</strong>: el importe y la moneda de cada compra, si el mismo pedido se envió más de
+    una vez y si el navegador envió importes comparables a GA4 y al píxel de Meta para el mismo pedido (mira <a
+    href="compras-ga4-meta-no-cuadran.html">compras de GA4 y Meta que no cuadran</a>).</li>
+  <li><strong>Consentimiento</strong>: el estado del consentimiento cuando se envió cada evento que lo necesita.</li>
+  <li><strong>Pendientes</strong>: lo que no pudiste probar (por ejemplo, un método de pago sin modo de prueba) y
+    quién se encarga de cada corrección.</li>
+</ul>
+
+<h2>4. Deja el alcance por escrito</h2>
+<p>Una comprobación en el navegador muestra lo que envió el navegador durante los recorridos que hiciste. No muestra
+  cómo procesaron esos eventos Google Analytics o Meta, qué envió desde el servidor el etiquetado del lado del servidor
+  o la API de conversiones, ni si la web cumple la ley de privacidad. Dilo en el informe. Para comprobar si los eventos aparecen en la plataforma de destino, repite el recorrido con el modo de
+  depuración activado en DebugView de GA4, o usa Tiempo real para una comprobación inicial. DebugView puede no mostrar
+  eventos cuando se deniega el consentimiento de analítica. Para Meta, utiliza Eventos de prueba en el Administrador de
+  eventos. Conserva estas pruebas por separado de la captura del navegador: estas comprobaciones no acreditan la
+  atribución final ni los informes completos.</p>
+
+<h2>5. Quita los datos personales antes de compartirlo</h2>
+<p>Las peticiones pueden llevar IDs de cliente o de sesión, emails o datos de coincidencia avanzada. Ocúltalos o
+  enmascáralos antes de que el informe salga de tus manos, y revisa el resto de valores: un ID de pedido o un parámetro
+  de la URL también pueden identificar a alguien.</p>
+
+<h2>6. Planifica la nueva comprobación</h2>
+<p>El tracking se rompe cuando cambia algo a su alrededor: un checkout nuevo, una actualización de la plantilla, una
+  app de tracking o una herramienta de consentimiento. Acuerda con el cliente repetir los mismos recorridos contra el
+  mismo plan después de esos cambios, y guarda cada informe para poder compararlos.</p>
+
+<h2>Lista de comprobación</h2>
+<ul>
+  <li>El plan está escrito y el cliente lo aceptó.</li>
+  <li>Cada evento del plan se observó, o figura como no observado con un motivo.</li>
+  <li>Compras: una por pedido, importe y moneda correctos, comparables en GA4 y Meta.</li>
+  <li>Consentimiento: comportamiento comprobado sin elección, con un rechazo y con una aceptación.</li>
+  <li>El informe indica su alcance y lista los pendientes con un responsable.</li>
+  <li>Los datos personales están ocultos o enmascarados.</li>
+</ul>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint graba un recorrido en las DevTools de Chrome o Edge, comprueba las peticiones de GA4 y de los píxeles de Meta y TikTok capturadas contra tu plan o una plantilla y, con Pro, exporta este tipo de informe en HTML (imprímelo en PDF) con los IDs de cliente, sesión y usuario, las propiedades de usuario y los datos de coincidencia avanzada ocultos y los emails enmascarados. Pruébalo en la <a href="../demo/?lang=es">tienda de demostración</a> y mira el <a href="../demo/informe-ejemplo.html">informe de ejemplo</a> que genera.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

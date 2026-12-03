@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GA4 y Shopify: compara compras y pedidos por ID · Tracklint</title>
+<meta name="description" content="Compara pedidos de Shopify con IDs de transacción de GA4. Revisa IDs sin correspondencia, compras repetidas y diferencias de importe, con sus límites.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/compras-ga4-no-coinciden-pedidos-shopify.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/compras-ga4-no-coinciden-pedidos-shopify.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/ga4-purchases-dont-match-shopify-orders.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/compras-ga4-no-coinciden-pedidos-shopify.html">
+<meta property="og:title" content="GA4 y Shopify: compara compras y pedidos por ID">
+<meta property="og:description" content="Compara pedidos de Shopify con IDs de transacción de GA4. Revisa IDs sin correspondencia, compras repetidas y diferencias de importe, con sus límites.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/ga4-purchases-dont-match-shopify-orders.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Las compras de GA4 no coinciden con los pedidos de Shopify: cómo compararlos pedido a pedido</h1>
+<p class="meta">Actualizada en octubre de 2026 · 6 min de lectura</p>
+<p class="lead">Shopify muestra los pedidos registrados por tu tienda. La métrica <em>Compras en comercio electrónico</em> de Google Analytics™ 4 cuenta eventos <code>purchase</code>. Comparar los identificadores de pedido ayuda a localizar diferencias entre las dos exportaciones, pero no demuestra por sí solo que el tracking falle ni explica la causa.</p>
+
+<h2>1. Qué cuenta cada uno</h2>
+<ul>
+  <li><strong>Shopify</strong> registra los pedidos de todos los orígenes: el checkout de la tienda online, los pedidos creados a partir de borradores, el punto de venta y otros canales. La columna <em>Source</em> de la exportación de pedidos indica de dónde vino cada uno.</li>
+  <li><strong>GA4</strong> solo cuenta las compras que se le enviaron. Su métrica <em>Compras en comercio electrónico</em> cuenta eventos <code>purchase</code>, e <em>Ingresos derivados de las compras</em> son los ingresos de las compras menos los reembolsos registrados en GA4.</li>
+</ul>
+
+<h2>2. Diferencias esperables</h2>
+<ul>
+  <li><strong>Pedidos completados fuera del checkout online.</strong> Los pedidos del punto de venta y los creados desde borradores y pagados fuera del checkout online necesitan una vía de medición específica. Un borrador pagado mediante el enlace de checkout de una factura es otro caso: comprueba cómo se mide esa compra.</li>
+  <li><strong>Tiempo de procesamiento.</strong> Google indica que el procesamiento puede tardar entre 24 y 48 horas y que los informes pueden cambiar mientras tanto. Deja fuera de la comparación los dos últimos días.</li>
+  <li><strong>Zonas horarias.</strong> GA4 asigna los eventos a días según la zona horaria de informes de la propiedad; Shopify usa la zona horaria de la tienda (Configuración &gt; General). Si son distintas, los pedidos hechos cerca de la medianoche caen en días diferentes.</li>
+  <li><strong>Definiciones de ingresos.</strong> Google recomienda un <code>value</code> igual a la suma de precio × cantidad de los productos, sin envío ni impuestos, que tienen sus propios parámetros. <em>Total</em> de Shopify e <em>Ingresos derivados de las compras</em> de GA4 no son intercambiables. Esta métrica resta los reembolsos registrados en GA4. Compara importes solo después de confirmar el tratamiento de descuentos, envío, impuestos y reembolsos, incluidas sus fechas.</li>
+  <li><strong>Monedas.</strong> GA4 convierte las compras en otra moneda a la moneda de la propiedad con el tipo de cambio del día anterior. Shopify convierte los pedidos pagados en otras monedas a la moneda de la tienda, y los valores convertidos son estimaciones hasta que se cobra al cliente. Comprueba la columna <em>Currency</em> del CSV de Shopify y la moneda de informes de la propiedad de GA4. Que coincidan los números no demuestra que coincidan las monedas ni las bases de conversión.</li>
+  <li><strong>Consentimiento y bloqueos.</strong> En el modo de consentimiento básico, las etiquetas de Google no envían nada hasta que el visitante da su consentimiento. Los bloqueadores de anuncios y los ajustes de privacidad del navegador también pueden detener las peticiones.</li>
+  <li><strong>Límites de los informes.</strong> Según el informe y su configuración, GA4 puede aplicar umbrales de datos, muestreo o agrupación en una fila “(other)”. Revisa el indicador de calidad de los datos y la cobertura de la exportación antes de interpretar la ausencia de un ID de transacción como un problema de tracking.</li>
+</ul>
+
+<h2>3. Compara los IDs de pedido con los ID de transacción</h2>
+<p>Define qué pedidos esperas que mida esta implementación de GA4. Revisa los canales de venta, los pedidos de prueba, el estado del pago y las cancelaciones antes de interpretar los identificadores sin correspondencia.</p>
+<ol>
+  <li><strong>Exporta los pedidos.</strong> En Shopify, ve a Pedidos → Exportar, selecciona los pedidos o el intervalo previsto, elige CSV y selecciona Exportar pedidos, no Exportar historiales de transacciones. El CSV tiene la columna <em>Name</em> (el número de pedido que ves en el panel, como <code>#1001</code>) y la columna <em>Id</em> (el ID del pedido). Un pedido con varios productos ocupa varias filas: cuenta cada pedido una sola vez.</li>
+  <li><strong>Exporta las compras.</strong> En Explorar, crea una exploración de formato libre. Coloca <em>ID de transacción</em> en Filas y <em>Compras en comercio electrónico</em> e <em>Ingresos derivados de las compras</em> en Valores. Usa el intervalo previsto y los datos de la tienda que comparas, sin segmentos superpuestos. Selecciona Exportar datos → CSV y revisa el indicador de calidad antes de interpretar los resultados.</li>
+  <li><strong>Averigua qué ID envía tu configuración.</strong> Haz un pedido de prueba con las DevTools abiertas y lee <code>ep.transaction_id</code> en la petición de la compra: puede ser el nombre del pedido, el número sin <code>#</code> o el ID del pedido. Si tu tienda envía las compras desde un servidor, no aparecen en el navegador; usa entonces el informe de GA4.</li>
+  <li><strong>Emparéjalos</strong> con ese formato y ordena el resultado en cuatro grupos: en Shopify pero no en GA4, en GA4 pero no en Shopify, más de una compra para el mismo pedido, y pedidos emparejados con importes distintos.</li>
+</ol>
+<p>No emparejes pedidos solo por importe y hora: pedidos distintos pueden coincidir en ambos. Deja sin resolver los casos dudosos.</p>
+<p>Con los dos CSV de los pasos 1 y 2, puedes hacer el paso 4 en el navegador con nuestra <a href="../herramientas/pedidos-shopify-vs-compras-ga4.html">comparación gratuita de pedidos de Shopify y compras de GA4</a>. Solo empareja por ID, y los archivos se procesan en la memoria de la página sin subirse.</p>
+
+<h2>4. Patrones que conviene investigar</h2>
+<p>Un patrón indica dónde mirar; no demuestra la causa.</p>
+<ul>
+  <li><strong>Los pedidos que faltan se concentran en un origen o un método de pago.</strong> Prueba ese camino de principio a fin: ¿llega el comprador a la página de confirmación del pedido y aparece la petición de la compra?</li>
+  <li><strong>Faltan pedidos desde una fecha concreta.</strong> Revisa qué cambió ese día: tema, apps, etiquetas o checkout. Shopify fijó el 26 de agosto de 2026 como fecha límite para actualizar las páginas de agradecimiento y de estado del pedido de las tiendas sin Plus. La actualización reemplaza las páginas existentes y sus personalizaciones. Comprueba el estado real de actualización de la tienda y si sus personalizaciones de tracking se sustituyeron por implementaciones compatibles.</li>
+  <li><strong>Un pedido está asociado a dos IDs de transacción.</strong> Puede indicar envíos duplicados o identificadores inconsistentes. Confirma la asociación y revisa las vías de envío antes de cambiar la implementación. En flujos web, Google documenta la deduplicación de compras del mismo usuario con el mismo ID de transacción; los IDs distintos no proporcionan esa clave de deduplicación (mira <a href="compras-duplicadas-ga4.html">compras duplicadas en GA4</a>).</li>
+  <li><strong>IDs de transacción vacíos o repetidos.</strong> GA4 elimina como duplicadas todas las compras con <code>transaction_id=""</code>, así que un ID vacío puede hacer que muchos pedidos cuenten como uno. Una cadena vacía no equivale a omitir el parámetro.</li>
+  <li><strong>IDs de GA4 que no existen en Shopify.</strong> Pedidos de prueba, otra web que envía a la misma propiedad o un formato de ID distinto.</li>
+  <li><strong>Pedidos emparejados con importes distintos.</strong> Compara lo equivalente: impuestos, envío, descuentos, reembolsos y moneda.</li>
+</ul>
+<p>Los duplicados que GA4 ya eliminó no aparecen en el informe, así que un informe limpio no demuestra que nada se enviara dos veces. Para revisar los parámetros de una compra concreta, mira <a href="comprobar-evento-purchase-ga4.html">cómo comprobar el evento purchase de GA4</a>.</p>
+
+<h2>Lista de comprobación</h2>
+<ul>
+  <li>El mismo intervalo de fechas cerrado en los dos lados, sin los dos últimos días.</li>
+  <li>Monedas de informes y zonas horarias comprobadas; si difieren, las fechas y los importes afectados quedan pendientes de conciliación.</li>
+  <li>Separados los pedidos de orígenes sin checkout en el navegador.</li>
+  <li>Cada pedido contado una vez, no una vez por fila del CSV.</li>
+  <li>Confirmado con un pedido de prueba el formato de ID que envía tu configuración.</li>
+  <li>Los emparejamientos dudosos, sin resolver.</li>
+</ul>
+<p><small><a href="https://www.shopify.com/">Shopify</a> es una marca de Shopify Inc. Tracklint no está afiliado, respaldado ni patrocinado por Shopify.</small></p>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint graba las peticiones de GA4 y de los píxeles de Meta y TikTok que captura en las DevTools de Chrome o Edge y muestra sus parámetros decodificados. En una compra de GA4 capturada, esto incluye <code>transaction_id</code>, <code>value</code> y <code>currency</code> cuando están presentes. No lee pedidos de Shopify ni informes de GA4, no verifica el procesamiento de Google o Meta y no observa compras enviadas de servidor a servidor.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

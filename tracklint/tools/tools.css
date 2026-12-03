@@ -1,0 +1,73 @@
+@font-face{font-family:'Montherion Mono';src:url('../fonts/montherion-mono-regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2116, U+2190-2199, U+2212}
+@font-face{font-family:'Montherion Mono';src:url('../fonts/montherion-mono-bold.woff') format('woff');font-weight:600 700;font-style:normal;font-display:swap;unicode-range:U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2116, U+2190-2199, U+2212}
+/* Website tools (tools/ and herramientas/): plan CSV checker and request decoder. Uses the site's colour tokens from style.css. */
+.tool { max-width: 980px; }
+.tool .controls button,
+.tool .controls label.file { min-height: 44px; }
+.tool .controls label.file:focus-within {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.tool .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0 10px; }
+.tool .controls label.file { cursor: pointer; position: relative; }
+.tool .controls input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.tool button.ghost { font: inherit; font-size: 14px; cursor: pointer; background: transparent; color: var(--brand); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.tool button.ghost:hover, .tool button.ghost:focus-visible { border-color: var(--brand); }
+.tool textarea { width: 100%; min-height: 190px; resize: vertical; font: 13px/1.5 'Montherion Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.tool textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.tool #result { margin-top: 18px; }
+.tool .summary { font-weight: 600; border-radius: 10px; padding: 12px 14px; margin: 0 0 10px; }
+.tool .summary.good { background: var(--soft); }
+.tool .summary.bad { background: #fde8e8; color: #7c1616; }
+@media (prefers-color-scheme: dark) { .tool .summary.bad { background: #3a1f1f; color: #f4b4b4; } }
+.tool .problems li { margin: 4px 0; }
+.tool .warn { background: #fff4d6; color: #6b4700; border-radius: 10px; padding: 10px 14px; margin: 0 0 10px; }
+@media (prefers-color-scheme: dark) { .tool .warn { background: #3a3120; color: #f3d68f; } }
+.tool .table { max-width: 100%; overflow-x: auto; }
+.tool table { width: 100%; min-width: 880px; border-collapse: collapse; font-size: 14px; margin: 8px 0 18px; }
+.tool th, .tool td { text-align: left; vertical-align: top; padding: 7px 9px; border-bottom: 1px solid var(--line); }
+.tool th { color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.tool td.mono { font-family: 'Montherion Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 12.5px; }
+.tool td.nowrap { white-space: nowrap; }
+.tool td.rules { min-width: 260px; }
+.tool .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #fff; }
+.tool .chip.ga4 { background: #9A4100; } /* white on it: 6.71:1 (the brand orange gave 3.09:1) */
+.tool .chip.meta { background: var(--meta); }
+.tool .chip.tiktok { background: #a3154f; } /* white on it: 7.6:1 (same colour as the panel's TikTok label) */
+.tool .chip.google_ads { background: #137333; } /* white on it: 6.0:1 (same colour as the panel's Google Ads label) */
+.tool .chip.microsoft_ads { background: #006b85; } /* white on it: 6.1:1 (same colour as the panel's Microsoft Ads label) */
+/* Request decoder */
+.tool label.field { display: block; font-weight: 600; margin: 14px 0 6px; }
+.tool textarea.short { min-height: 90px; }
+.tool .steps { padding-left: 20px; }
+.tool .hit { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 0 0 16px; }
+.tool .hit h2 { font-size: 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.tool .hit h3 { font-size: 15px; margin: 14px 0 4px; }
+.tool .hit .muted { color: var(--muted); font-size: 13px; font-weight: 400; }
+.tool table.kv { min-width: 0; }
+.tool table.kv td.mono { word-break: break-all; }
+.tool details summary { cursor: pointer; color: var(--brand); margin: 6px 0; display: list-item; padding-block: 9px; }
+/* Tool pages: 44 px targets in the header and footer too (WCAG 2.5.5, enhanced). */
+header.top nav a, footer nav a, header.top .logo { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+@media (max-width: 600px) {
+  .tool .controls { align-items: stretch; }
+  .tool .controls > * { width: 100%; }
+}
+/* Shopify orders vs GA4 purchases */
+.tool .summary.warnbox { background: #fff4d6; color: #6b4700; }
+@media (prefers-color-scheme: dark) { .tool .summary.warnbox { background: #3a3120; color: #f3d68f; } }
+.tool details.group { border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px; margin: 0 0 12px; }
+.tool details.group > summary { color: var(--fg); }
+.tool .scope { margin: 24px 0; }
+.tool .scope h2 { font-size: 18px; margin: 0 0 8px; }
+.tool .scope ul { margin: 0; padding-left: 20px; }
+.tool .settings fieldset { border: 0; padding: 0; margin: 0 0 8px; }
+.tool .settings legend { font-weight: 600; margin-bottom: 6px; }
+.tool .settings label.check { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-right: 14px; }
+.tool .settings label.field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; margin: 10px 0 4px; }
+.tool .settings select { font: inherit; min-height: 44px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; max-width: 100%; }
+.tool .settings label.scope { display: flex; align-items: flex-start; font-weight: 600; margin: 8px 0; line-height: 1.45; }
+.tool .settings label.scope input { margin-top: 4px; flex: none; }
+/* 0.5.1: a 320 px el botón «Probar la tienda de demostración» se salía 15 px; en pantallas estrechas el texto de los
+   botones de las herramientas salta de línea. */
+@media (max-width: 400px) { .tool .button, main .button { white-space: normal; text-align: center; } }

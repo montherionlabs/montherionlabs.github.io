@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GA4 outbound clicks can include WhatsApp numbers and prefilled text · Tracklint</title>
+<meta name="description" content="On a WordPress test site, GA4’s automatic outbound click included a WhatsApp number and prefilled message in link_url. What we observed, how to check your requests and the trade-offs.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guides/ga4-outbound-clicks-whatsapp-numbers.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/ga4-outbound-clicks-whatsapp-numbers.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/clics-salida-ga4-numeros-whatsapp.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guides/ga4-outbound-clicks-whatsapp-numbers.html">
+<meta property="og:title" content="GA4 outbound clicks can include WhatsApp numbers and prefilled text">
+<meta property="og:description" content="On a WordPress test site, GA4’s automatic outbound click included a WhatsApp number and prefilled message in link_url. What we observed, how to check your requests and the trade-offs.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../index.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guias/clics-salida-ga4-numeros-whatsapp.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guides</a></p>
+<article>
+<h1>GA4 outbound clicks can include WhatsApp numbers and prefilled text</h1>
+<p class="meta">October 2026 · 5 min read</p>
+<p>On our WordPress test site, GA4's automatic outbound <code>click</code> included a WhatsApp number and prefilled message in <code>link_url</code>, even though our custom <code>click_whatsapp</code> event did not include those values. We intercepted the requests containing this fictitious data locally; we did not verify its receipt or storage by Google.</p>
+<p>Turning off Outbound clicks removed this automatic event in our tests, at the cost of losing automatic outbound-click measurement. Google's documentation lists <code>link_url</code> among the parameters of outbound clicks and describes exceptions, including links to domains configured for cross-domain measurement. <a href="https://support.google.com/analytics/answer/9216061?hl=en">Enhanced measurement</a>.</p>
+<h2>What we observed</h2>
+<p>Our WordPress lab used Contact Form 7, a <code>tel:</code> link and two WhatsApp link formats: <code>wa.me/&lt;number&gt;?text=&lt;message&gt;</code> and <code>api.whatsapp.com/send?phone=&lt;number&gt;&amp;text=&lt;message&gt;</code>. Google Tag Manager also sent our custom <code>click_whatsapp</code> and <code>click_phone</code> events. The WhatsApp event used <code>link_host</code> for the destination domain instead of the full link URL.</p>
+<p>We clicked the links using fictitious data and inspected the raw URLs and bodies of the GA4 requests, including batches and automatic events. The checks searched for 10 test values in 29 plain or encoded forms.</p>
+<table>
+<thead><tr><th>GA4 Outbound clicks</th><th>What the local interception found</th></tr></thead>
+<tbody>
+<tr><td>On</td><td>Two of 15 intercepted requests contained the fictitious WhatsApp number and message in the automatic <code>click</code> event's <code>link_url</code>.</td></tr>
+<tr><td>Off</td><td>None of 13 intercepted requests contained the searched values. Our custom <code>click_whatsapp</code> and <code>click_phone</code> events remained; <code>click_whatsapp</code> retained the destination domain.</td></tr>
+<tr><td>Restored to on</td><td>The two WhatsApp URLs appeared again in the intercepted requests.</td></tr>
+</tbody>
+</table>
+<p>These three runs did not send measurement requests to Google. In a separate run with Outbound clicks off, we allowed real transmission and observed <code>generate_lead</code>, <code>click_whatsapp</code> and <code>click_phone</code> in GA4 Realtime, without the automatic <code>click</code>.</p>
+<p>In this setup, the <code>tel:</code> link did not generate an automatic outbound <code>click</code>.</p>
+<h2>Why inspect the URL?</h2>
+<ul>
+<li><strong>Prefilled text may identify a person.</strong> If a button inserts a visitor's name, email or form content into its URL, inspect whether those values also appear in the measurement request. A generic product reference is not, by itself, proof of personal information.</li>
+<li><strong>The destination number needs context.</strong> It may be a public business contact or a personal mobile number; our fictitious example does not establish which applies to another site.</li>
+<li><strong>A request is not proof of storage.</strong> We did not verify these URL values in GA4 reports or explorations. The data-retention setting does not limit standard aggregated reports in the same way as explorations. <a href="https://support.google.com/analytics/answer/7667196?hl=en">Data retention</a>.</li>
+</ul>
+<p>Google Analytics policies prohibit sending personally identifiable information. Site owners need to check their implementation; a narrowly configured custom event does not control what every other tag sends. <a href="https://support.google.com/analytics/answer/6366371?hl=en">Google's guidance on PII</a>.</p>
+<h2>Check your requests</h2>
+<ol>
+<li>Use fictitious test values. Open Chrome DevTools → Network, enable Preserve log and filter by <code>collect</code>.</li>
+<li>Click the WhatsApp link once.</li>
+<li>Inspect the request URL and payload, including batched event bodies, for <code>en=click</code> and <code>ep.link_url</code>. In our test, that parameter contained <code>wa.me</code> or <code>api.whatsapp.com</code>.</li>
+<li>Allow time for delayed requests. If necessary, navigate within the test site while preserving the log. Finding no request is inconclusive; it does not establish that your setup excludes these values.</li>
+</ol>
+<h2>Options and trade-offs</h2>
+<p><strong>Turn off Outbound clicks for the affected web stream.</strong> In GA4, open Admin → Data streams → the stream → Enhanced measurement settings. In our test, disabling this option removed the automatic event carrying the two WhatsApp URLs. It is not a general guarantee against personal data in other events or fields. We restored the original setting after the experiment.</p>
+<p>This change stops automatic outbound-click measurement for the stream, not just WhatsApp clicks. Agree that change with the person responsible for measurement before applying it. If needed, retain a custom event that sends only the fields required for the task and inspect the resulting requests.</p>
+<p><strong>Consider URL query-parameter redaction.</strong> Google documents redaction for query parameters in URL fields including <code>link_url</code>. Configuring <code>text</code> and <code>phone</code> may address those query parameters. It does not remove the number in the path of <code>wa.me/&lt;number&gt;</code>. We have not tested this option. This is an inference from Google's documented scope; use its preview and inspect the resulting requests before relying on it. <a href="https://support.google.com/analytics/answer/13544947?hl=en">Data redaction</a>.</p>
+<p><strong>Avoid inserting personal information into the link itself.</strong> Check whether your prefilled text includes names, emails or form content, and whether that information is necessary.</p>
+<h2>Limits of this demonstration</h2>
+<p>This was one fictitious WordPress setup in Chrome. We did not test every WhatsApp plugin, server-side tagging, other enhanced-measurement settings, or the storage, report visibility and retention of the full WhatsApp URLs. Other scripts can behave differently.</p>
+<p>We found this while testing a Contact Form 7, phone and WhatsApp tracking setup. We offer installation within a defined scope, with test evidence and rollback steps. <a href="https://www.fiverr.com/luisftag/set-up-ga4-for-contact-form-7-phone-and-whatsapp-clicks">Contact us before ordering so we can check your setup</a>.</p>
+<p class="note"><em>Montherion Labs. Analysis and writing assisted by Claude and Codex. Google Analytics is a trademark of Google LLC. Tracklint is not affiliated with, endorsed or sponsored by Google.</em></p>
+</article>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Footer links">
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+      <a href="../refunds.html">Refunds</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta and TikTok are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by Google, Microsoft, Meta or TikTok.</p></div>
+</footer>
+</body>
+</html>

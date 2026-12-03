@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta Pixel Not Firing? How to Find Out Why in the Browser · Tracklint</title>
+<meta name="description" content="Separate loading from sending: check fbevents.js and the facebook.com/tr requests in DevTools, then go through the usual causes, from base code placement to consent and blocked requests.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guides/meta-pixel-not-firing.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/meta-pixel-not-firing.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/pixel-de-meta-no-se-dispara.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guides/meta-pixel-not-firing.html">
+<meta property="og:title" content="Meta Pixel Not Firing? How to Find Out Why in the Browser">
+<meta property="og:description" content="Separate loading from sending: check fbevents.js and the facebook.com/tr requests in DevTools, then go through the usual causes, from base code placement to consent and blocked requests.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../index.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guias/pixel-de-meta-no-se-dispara.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guides</a></p>
+<article>
+<h1>Meta Pixel not firing: how to find out why in the browser</h1>
+<p class="meta">Updated September 2026 · 5 min read</p>
+<p class="lead">"The Pixel is not firing" needs two separate checks: whether the library loads and whether an event request appears. DevTools helps you investigate both; it does not establish what Meta received, processed or counted.</p>
+
+<h2>1. Loading is not sending</h2>
+<p>Meta's base code defines <code>fbq</code> immediately and loads <code>fbevents.js</code> asynchronously from <code>connect.facebook.net</code>. Calls made before the library is ready are queued: <code>fbq('init', ...)</code> initializes the Pixel with its ID, and <code>fbq('track', 'PageView')</code> requests a PageView event. Calling <code>fbq</code> does not by itself prove that a request was sent. Inspect <code>facebook.com/tr</code> requests, where <code>ev</code> identifies the event and <code>id</code> identifies the Pixel.</p>
+<ol>
+  <li>Open DevTools, go to the Network tab and enable Preserve log.</li>
+  <li>Filter by <code>fbevents</code> and reload the page: this is the library.</li>
+  <li>Filter by <code>facebook.com/tr</code> and go through the step that should send the event: these are the
+    events.</li>
+</ol>
+
+<h2>2. What each result points to</h2>
+<ul>
+  <li><strong>No <code>fbevents.js</code> request:</strong> confirm that Network is recording, select All request types and reload. Then check the base code, the tag that should add it and any reported blocking. The missing request alone does not identify the cause.</li>
+  <li><strong><code>fbevents.js</code> loads, but there is no <code>facebook.com/tr</code> request for the event:</strong> check initialization, the code that should trigger the event, JavaScript errors and consent. Downloading the library does not prove that the event code ran successfully.</li>
+  <li><strong>The request appears as failed or blocked:</strong> inspect the specific error in Network and the Console. A failed request alone does not locate the cause in the page, browser, network or destination.</li>
+  <li><strong>The event request appears, but the event is missing in Meta:</strong> check its status, <code>ev</code> and <code>id</code>, then compare the test with Events Manager. A Network entry, even with a successful HTTP response, does not establish that Meta processed or counted the event.</li>
+</ul>
+
+<h2>3. Usual causes</h2>
+<ul>
+  <li><strong>The base code is missing or comes too late.</strong> Meta asks for the base code inside the
+    <code>&lt;head&gt;</code> of every page where you track visitor actions. A call to <code>fbq</code> that runs before
+    the base code fails with "fbq is not defined" in the Console.</li>
+  <li><strong>The tag manager tag did not fire.</strong> In Google Tag Manager, Preview opens Tag Assistant, which shows
+    whether each tag fired and which trigger fired it or did not.</li>
+  <li><strong>Consent is still revoked.</strong> With <code>fbq('consent', 'revoke')</code> the Pixel pauses sending;
+    Meta asks to call it before <code>init</code> and on every page. If the site never calls
+    <code>fbq('consent', 'grant')</code> after the visitor accepts, the events are not sent (see
+    <a href="check-consent-mode-v2.html">how to check Consent Mode v2</a> for the Google side of the same banner).</li>
+  <li><strong>A blocker or the page's Content Security Policy.</strong> Browser extensions, browser privacy settings and
+    a Content Security Policy that does not allow Meta's domains can stop the library or the requests. Test in a
+    profile without extensions to tell them apart.</li>
+  <li><strong>A different Pixel ID.</strong> The events are sent, but to another Pixel: a typo, an old ID or a staging
+    ID left in the code.</li>
+</ul>
+
+<h2>4. Check it in Meta</h2>
+<p>Once the browser sends the event, Meta suggests checking the Pixel's details in Events Manager for the new event, or
+  using its Chrome extension (Meta Pixel Helper, which Meta is updating to Meta Ads Data Advisor). To confirm the
+  parameters of each request, see <a href="check-meta-pixel-event-parameters.html">how to check Meta Pixel event
+  parameters</a>; if the problem is the opposite, see <a href="meta-pixel-firing-twice.html">Meta Pixel firing
+  twice</a>.</p>
+
+<h2>Checklist</h2>
+<ul>
+  <li><code>fbevents.js</code> loads on the page you are testing.</li>
+  <li>The step you test sends a <code>facebook.com/tr</code> request with the expected <code>ev</code>.</li>
+  <li>The <code>id</code> of the request is the Pixel you check in Events Manager.</li>
+  <li>After the visitor accepts, the site calls <code>fbq('consent', 'grant')</code> if it uses consent revocation.</li>
+  <li>Nothing in the Console or the Network tab reports a blocked request.</li>
+</ul>
+
+<aside class="box">
+<h2>How Tracklint helps</h2>
+<p>Tracklint records and decodes the GA4 requests to paths ending in <code>/g/collect</code> and Meta Pixel requests to <code>facebook.com/tr</code> that it captures in Chrome or Edge DevTools. A required plan row with no matching event in the recording appears as "Not observed". This does not prove that the event was never sent. Tracklint does not show whether <code>fbevents.js</code> loaded or verify processing inside Meta.</p>
+<p>Free: the event inspector, the dataLayer viewer, the consent timeline, the automatic checks and a preview of the validation against your plan (the summary, the status of each row and one first finding). Pro: every finding of the validation against your plan, related purchase comparisons of GA4 with Meta, TikTok, Google Ads and Microsoft Ads, and the exports, for US$19/month plus applicable taxes.</p>
+<p>Tracklint captures GA4 requests sent to paths ending in <code>/g/collect</code>, Meta Pixel requests sent to <code>facebook.com/tr</code>, and TikTok Pixel event requests sent to <code>/api/v2/pixel</code> or <code>/api/v2/pixel/act</code> on <code>analytics.tiktok.com</code> or its supported regional hosts, as well as Google Ads conversions sent by gtag.js and supported Microsoft Advertising UET events. It checks the requests your browser sends during the journey you record. It does not verify processing inside Google Analytics, Google Ads, Microsoft Advertising, Meta or TikTok, server-to-server integrations or legal compliance.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+  <a class="button ghost" href="../index.html">See what Tracklint checks</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Footer links">
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+      <a href="../refunds.html">Refunds</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta and TikTok are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by Google, Microsoft, Meta or TikTok.</p></div>
+</footer>
+</body>
+</html>

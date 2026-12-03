@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta Pixel Firing Twice? How to Find Duplicate Events in the Browser · Tracklint</title>
+<meta name="description" content="How to spot repeated Meta Pixel requests with ev, id and eid, trace the trigger, and check that a purchase is sent once per order.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guides/meta-pixel-firing-twice.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/meta-pixel-firing-twice.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/pixel-de-meta-se-dispara-dos-veces.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guides/meta-pixel-firing-twice.html">
+<meta property="og:title" content="Meta Pixel Firing Twice? How to Find Duplicate Events in the Browser">
+<meta property="og:description" content="How to spot repeated Meta Pixel requests with ev, id and eid, trace the trigger, and check that a purchase is sent once per order.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../index.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guias/pixel-de-meta-se-dispara-dos-veces.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guides</a></p>
+<article>
+<h1>Meta Pixel firing twice: how to find duplicate events in the browser</h1>
+<p class="meta">Updated September 2026 · 5 min read</p>
+<p class="lead">If one action sends two Purchase or Lead events to the same Pixel, investigate the repeated send.
+  The browser shows the outgoing requests; check Meta separately to establish what it received and counted.</p>
+
+<h2>1. What Meta's deduplication covers</h2>
+<p>Meta's documentation describes deduplication between browser and server events.
+The Pixel's <code>eventID</code> must match the server's <code>event_id</code>,
+and the Pixel's <code>event</code> must match the server's <code>event_name</code>.
+For the same Pixel ID, Meta discards subsequent matching events received within
+48 hours of when Meta receives the first event with that event ID. That covers one
+  event arriving from two sources. For its alternative method, based on <code>fbp</code> or <code>external_id</code>, the
+  page notes that two consecutive browser events with the same information are not discarded. Don't count on Meta to
+  absorb a repeated send from the page: fix it where it starts.</p>
+
+<h2>2. How to see it in the browser</h2>
+<ol>
+  <li>Open DevTools, go to the Network tab, enable Preserve log and filter by <code>facebook.com/tr</code>.</li>
+  <li>Go through the step you want to check, for example the order confirmation.</li>
+  <li>Open each request: <code>ev</code> is the event name, <code>id</code> is the Pixel ID and <code>eid</code> is the event
+    ID, if the site sends one.</li>
+  <li>Two requests with the same <code>ev</code> and <code>id</code> for the same action are repeated browser sends.
+  Compare their payloads, status and Initiator before concluding that two tags fired. Different Pixel IDs are
+  different destinations, which may be intentional.</li>
+</ol>
+<p>Reload the thank-you page once as part of the check: a purchase sent again on reload is one of the most common
+  cases.</p>
+
+<h2>3. Usual causes</h2>
+<ul>
+  <li><strong>The Pixel is installed twice</strong>, for example in the theme code and again through a tag manager or a
+    platform integration, so each event is sent by both.</li>
+  <li><strong>The event is triggered twice</strong>: a Tag Manager trigger that matches two data layer events, or a
+    click handler attached twice.</li>
+  <li><strong>The thank-you page sends the purchase on every load</strong>, so a reload or a return visit sends it again.</li>
+  <li><strong>Single-page apps</strong> that send a PageView on route changes and also on the initial load for the same
+    page.</li>
+</ul>
+
+<h2>4. Fix and check again</h2>
+<p>For each intended Pixel ID, remove overlapping sending paths for the same action and send Purchase once per order.
+  If you also use the Conversions API, send the event to the same Pixel ID from the browser and the server, with the same
+  event name and event ID, so Meta can deduplicate the pair (see
+  <a href="check-meta-pixel-event-parameters.html">how to check Meta Pixel event parameters</a>). The same problem often
+  affects GA4 on the same page (see <a href="ga4-duplicate-purchase-events.html">duplicate purchase events in GA4</a>),
+  and duplicates are one of the reasons purchases in GA4 and Meta don't match (see
+  <a href="ga4-meta-purchases-dont-match.html">GA4 and Meta purchases that don't match</a>).</p>
+
+<h2>Checklist</h2>
+<ul>
+  <li>One <code>facebook.com/tr</code> request per event and action, per Pixel ID.</li>
+  <li>The purchase is not sent again when the thank-you page is reloaded.</li>
+  <li>If you use the Conversions API, the Pixel <code>eid</code> matches the server <code>event_id</code> for the same
+    event name and the same Pixel ID.</li>
+</ul>
+
+<aside class="box">
+<h2>How Tracklint helps</h2>
+<p>Tracklint records the Meta Pixel and GA4 requests of a journey in Chrome or Edge DevTools. With a plan row whose <code>count</code> is <code>once</code>, it reports a purchase sent more than once to the same Pixel with the same order ID or event ID, or with no key to tell the sends apart. For Meta, its automatic checks flag repeated PageView, Purchase, Lead and CompleteRegistration events when the destination, page and decoded parameters match within an interval of up to 1.5 seconds.</p>
+<p>Free: the event inspector, the dataLayer viewer, the consent timeline, the automatic checks and a preview of the validation against your plan (the summary, the status of each row and one first finding). Pro: every finding of the validation against your plan, related purchase comparisons of GA4 with Meta, TikTok, Google Ads and Microsoft Ads, and the exports, for US$19/month plus applicable taxes.</p>
+<p>Tracklint captures GA4 requests sent to paths ending in <code>/g/collect</code>, Meta Pixel requests sent to <code>facebook.com/tr</code>, and TikTok Pixel event requests sent to <code>/api/v2/pixel</code> or <code>/api/v2/pixel/act</code> on <code>analytics.tiktok.com</code> or its supported regional hosts, as well as Google Ads conversions sent by gtag.js and supported Microsoft Advertising UET events. It checks the requests your browser sends during the journey you record. It does not verify processing inside Google Analytics, Google Ads, Microsoft Advertising, Meta or TikTok, server-to-server integrations or legal compliance.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+  <a class="button ghost" href="../index.html">See what Tracklint checks</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Footer links">
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+      <a href="../refunds.html">Refunds</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta and TikTok are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by Google, Microsoft, Meta or TikTok.</p></div>
+</footer>
+</body>
+</html>

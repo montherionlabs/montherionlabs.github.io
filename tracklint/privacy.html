@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracklint — Privacy policy</title>
+<meta name="description" content="How the Tracklint extension and website handle data: local analysis, license checks with Freemius, what is stored and your rights. In English and Spanish.">
+<link rel="icon" href="img/favicon-senal.png">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="index.html"><img class="logo-light" src="img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="index.html#problems">What it catches</a><a href="index.html#how">How it works</a><a href="pro.html">Pro</a><a href="guides/">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="#es" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="index.html#problems">What it catches</a><a href="index.html#how">How it works</a><a href="pro.html">Pro</a><a href="guides/">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc">
+  <article lang="en" id="en">
+    <h1>Privacy policy</h1>
+    <p class="note">Last updated: 3 December 2026 · <a href="#es" lang="es">Versión en español</a></p>
+
+    <h2>Who is responsible</h2>
+    <p>Tracklint is made by Luis Felipe Tapia Aguilar, trading as Montherion ("we"), with an address for notices at
+      Guerrero Oriente 312, Colonia Centro, 52400 Tenancingo de Degollado, State of Mexico, Mexico. Contact for anything about this
+      policy: <a href="mailto:studio@montherionlabs.com">studio@montherionlabs.com</a>.</p>
+
+    <h2>What Tracklint reads</h2>
+    <p>The references below to Microsoft Advertising UET and the dataLayer viewer apply from Tracklint 0.5; those to
+      Google Ads, from Tracklint 0.4; those to the TikTok Pixel and the WhatsApp and phone checks, from Tracklint 0.3.
+      Earlier versions inspect GA4 and Meta Pixel requests.</p>
+    <p>Tracklint is a DevTools extension for Chrome and Microsoft Edge that inspects the analytics and advertising requests (Google Analytics 4,
+      Google Ads, Microsoft Advertising UET, Meta Pixel and TikTok Pixel) sent by the tab you are inspecting. Only while DevTools is open on a tab, it reads:</p>
+    <ul>
+      <li>the network requests DevTools already shows for that tab, filtered to GA4, Meta Pixel and TikTok Pixel collection requests, Google Ads conversion requests and supported
+        Microsoft Advertising UET event requests,
+        with whatever the website puts in them: for example the page title, purchase details (amounts, currency,
+        order and product IDs) and, in Meta Pixel advanced matching, data about its visitors such as email, phone,
+        name, date of birth, gender, city, state, postal code or country, usually hashed, the customer data the TikTok Pixel
+        sends for matching, and links or values with a WhatsApp link, a phone number or an email address, which
+        Tracklint flags as a privacy check;</li>
+      <li>the URL of other requests of these platforms that it recognises without reading them as events: for Google Ads,
+        remarketing, viewthroughconversion, page measurement and tag library requests; for Microsoft Advertising UET, the
+        bat.js library, tag configuration scripts, consent signals, page-exit requests and customer data requests, whose
+        content is not checked. Tracklint uses the URL only to identify them, without decoding them as events or reading
+        their body; from the URL of a UET consent signal it also reads the event name (evt) and the consent code the tag
+        sends (asc, or gasc with the value G), and keeps up to 500 of these signals (event name, code and time), in
+        memory, to show them in the Consent tab. It keeps
+        the platform, kind, host, count, and first and last observation times in memory. To avoid counting a request
+        received both live and through DevTools’ network history twice, it may also keep its time, method and a
+        fingerprint of the URL under a random key for that recording; it does not keep the URL. These data and the key
+        are kept no longer than until you clear or restart the recording or close DevTools. If you export an HTML report,
+        it includes the platform, kind, host and count of these detections; it does not include their fingerprints, the
+        deduplication key or the UET consent signals.</li>
+      <li>the address (URL) of the page;</li>
+      <li>the page's consent state: Consent Mode commands in the dataLayer and the consent state kept by Google's tag;</li>
+      <li>From Tracklint 0.5, the viewer observes accessible entries of the selected array in the main frame to diagnose
+        what the website puts there. They may include events, settings and arbitrary content, including personal data.
+        Observation starts when DevTools opens, even before you show the Tracklint panel: it starts with
+        <code>dataLayer</code> and applies the saved name when you open the panel. Snapshots are bounded: up to 500 nodes,
+        500 UTF-16 code units per text and 32 KiB of accounted text per entry, with additional depth, key and item limits.
+        It also reads the names of the dataLayers that Google’s tags on the page use (<code>google_tag_manager</code>), only
+        when they look like JavaScript identifiers, to suggest them in the panel. Iframes, workers and Shopify’s event bus
+        are not observed.</li>
+    </ul>
+    <p>From version 0.5, Tracklint also inspects Microsoft Advertising UET requests. They may contain session, visitor,
+      click and page identifiers, and customer data in <code>pid</code>, normally represented as SHA-256 hashes. Tracklint
+      processes them locally during the recording; it does not transmit them to Montherion Labs. Identified fields are
+      omitted or masked in exports. Masking does not guarantee removal of all personal data.</p>
+    <p>Inspected WhatsApp and SMS links may contain a prefilled message as well as a phone number.
+      Tracklint processes that content locally as part of the inspected request; it does not access messaging apps or
+      conversation histories. Its privacy checks look for specific patterns and do not guarantee detection of every
+      personal detail.</p>
+
+    <h2>What Tracklint changes in the page</h2>
+    <p>To record the exact time of consent changes, Tracklint wraps the page's <code>dataLayer.push</code> function while
+      DevTools is open. The wrapper calls the original function with the same arguments and returns its result. When you
+      click "Reload and record", a small script runs before the page's own scripts: it does not create or change
+      <code>window.dataLayer</code>; it waits for the page to create it (for up to 10 seconds) and then wraps its
+      <code>push</code>. If a <code>push</code> call reaches a Tracklint wrapper more than 5 seconds after DevTools last
+      checked the page, that wrapper stops recording and, if it is still the array’s <code>push</code> function, restores
+      the previous function. This restoration requires a <code>push</code> call; timer-based cleanup of pending entries is
+      independent. The <code>__tracklint</code> object and other instrumentation state may remain until the page is
+      reloaded.</p>
+    <p>From Tracklint 0.5, the wrapper also takes bounded snapshots of observable entries passing through it. Entries
+      discovered later may be copied when read and are marked as read late. Snapshots and references to pending entries
+      are temporarily held in page memory. DevTools checks them at a nominal 300 ms interval; delivered entries are removed
+      from the queue. Clear requests removal of pending entries; changing the array also discards them. When polling
+      stops, they are removed when the inactivity check runs, using a nominal 5.2-second timer. Inactivity cleanup depends
+      on the page timer running; it is not a guaranteed maximum delay. This cleanup does not delete the website’s original
+      dataLayer.</p>
+
+    <h2>Where the inspected data goes</h2>
+    <p>Nowhere. The analysis happens in your browser. Tracklint has no server, uses no analytics, and does not sell,
+      share or transfer the data it inspects. Reports and CSV files are created on your computer only when you click
+      export.</p>
+    <p>In DevTools, dataLayer snapshots remain in memory until you clear or restart the recording, change the array name or
+      close DevTools. The viewer keeps at most 2,000 entries and also applies cumulative node and accounted-text limits of
+      20 MiB; it may stop adding entries before reaching 2,000. These budgets do not represent total memory usage.
+      Tracklint does not persist snapshots, sync them, include them in reports or CSV files, or send them to Montherion
+      Labs.</p>
+    <p>Request data and diagnostic results are processed in DevTools memory and may remain until it closes. Clearing or
+      restarting replaces the active recording but does not empty the auxiliary diagnostic log: it retains up to 200
+      entries containing capture source, time, method, the first 300 URL characters, body length and decoded event count,
+      until replaced by newer entries or DevTools closes. The panel may also retain the last generated file in memory.
+      Files you export remain where you save them.</p>
+    <p>Tracklint’s use and transfer of user data complies with the Chrome Web Store User Data Policy, including the
+      Limited Use requirements.</p>
+
+    <h2>What is stored in your browser</h2>
+    <p>In the extension's storage: your measurement plan, your settings (including the name of the dataLayer array you
+      chose to inspect) and, if you started a free trial with an earlier version, its start date. When you
+      enter a license key, also: the key, a random installation identifier that Tracklint creates the first time you try
+      to activate a key (even if the key is not accepted; it stays until you uninstall the extension), the ID Freemius
+      gives to the activation, whether Freemius confirmed the license, the end of the paid period and the dates of the
+      last check and of the last check attempt. If you enter a different key while one is stored, the new key and its
+      activation ID are kept apart until Freemius confirms or refuses it, or until you enter another key or remove the
+      key. An activation this browser gives up (the previous key once a new one is confirmed, or a new key that was
+      refused, replaced or removed before it was confirmed) is kept, with its key, its identifiers and the date of the
+      next attempt, until Freemius confirms that it was freed or answers that the key is invalid or expired, or that the activation does not exist.</p>
+    <p>Tracklint also stores locally how many recordings you have reviewed, on how many different days the panel has
+      shown a recording and the last of those days, whether the review invitation has been shown, and whether you opened
+      the review page from it or chose not to see it again. These settings control when the invitation appears. They are
+      not synced or sent to us. Tracklint does not check whether you posted a review or what it says.</p>
+
+    <h2>Requests made by Tracklint</h2>
+    <p>Only license requests to our payment provider, Freemius (<code>api.freemius.com</code>), and only after you open
+      the Tracklint panel, until you close DevTools: when you activate a key; then about once a day and when the paid
+      period ends (once a day while Freemius cannot confirm the license); when you remove the key (if Freemius cannot be
+      reached, the key stays and you can try again); and to free an activation this browser gave up (see above), at most once a day until it leaves that list, even if
+      no license is in use. They contain the product ID, the license key and the random
+      installation identifier; checks and releases also contain the activation ID, and activations the name
+      "Tracklint". Like any request on the web, they also carry standard technical data: your IP address and the headers
+      your browser adds.</p>
+
+    <h2>If you buy Pro or write to us</h2>
+    <p>Purchases are processed by Freemius, Inc., which acts as the seller (merchant of record) and handles payment,
+      taxes and invoices under <a href="https://freemius.com/privacy/">its own privacy policy</a>. We never see your card
+      details. Freemius shares with us your name, email address, country and the order and subscription details. If you
+      write to us (support, billing, refunds), we receive your email address and what you write.</p>
+    <p>We use this data only to deliver and support your subscription, answer you, process refunds and meet legal
+      obligations such as tax and accounting records. We do not sell it. We share it only with the providers we use for
+      this (Freemius for billing; IONOS, which hosts our email address studio@montherionlabs.com, under
+      <a href="https://www.ionos.com/terms-gtc/privacy-policy/">its privacy policy</a>; Google, which hosts the mailbox where
+      we read that email, under <a href="https://policies.google.com/privacy">its privacy policy</a>; Microsoft, which hosts our previous email
+      address and forwards what still arrives there, under
+      <a href="https://privacy.microsoft.com/privacystatement">its privacy statement</a>; and Anthropic, whose AI
+      assistant helps us read support messages, draft replies and send routine support replies, under
+      <a href="https://www.anthropic.com/legal/privacy">its privacy policy</a>) and with authorities when the law
+      requires it. Our AI assistant may send routine support replies and acknowledgements automatically using reviewed templates. Requests requiring an individual decision or an action on a subscription are passed to a person for review. We keep it while your subscription is active and afterwards only for as long as the law requires.</p>
+
+    <h2>If you ask to evaluate Tracklint Pro</h2>
+    <p>If you ask to evaluate Tracklint Pro, we use your name, email address, the country and professional activity
+      you tell us about, the community of origin if you provide it, and our correspondence to assess your request,
+      create and deliver the evaluation license, answer you and manage the evaluation. This includes one reminder and
+      one closing message, unless you ask us to stop, and reading any feedback you choose to send. We give Freemius
+      the first name, last name and email address you confirm so that it can create your user record and associate and
+      manage your evaluation license. Feedback is voluntary: the license does not depend on answering or on posting a
+      review. We do not publish your feedback or your identity without your specific permission for each quote. We
+      share these data only with the providers named above (Freemius, IONOS, Google and Anthropic; a person reviews every
+      message before it is sent). We delete these records 90 days after the last contact or the end of the evaluation,
+      whichever is later, keeping only what the law requires and what we need to respect a request not to contact you
+      again. You can stop the messages by replying "no", or exercise the rights described below.</p>
+
+    <h2>Your rights</h2>
+    <p>You can ask to access, correct or delete your personal data, to object to its use, to limit its use or
+      disclosure, or to withdraw your consent, by writing to <a href="mailto:studio@montherionlabs.com">studio@montherionlabs.com</a>
+      with your name, the email address you used to buy or to contact us, and what you ask for. Before handing over or
+      changing personal data we will verify that the request comes from you. We answer within 20 business days and, if
+      your request is accepted, apply it within the following 15 business days. If you are in the European Union or the United
+      Kingdom you also have the rights given by the GDPR, including complaining to your data protection authority.</p>
+    <p>Uninstalling the extension deletes everything it stored in your browser, including any activations still waiting
+      to be freed, but it does not free any activation on Freemius: remove the key in the Pro section of the panel first,
+      and write to us if you need an activation freed. It does not delete reports you exported to your computer either.</p>
+
+    <h2>This website</h2>
+    <p>This website uses no cookies and no analytics. The demo shop sends simulated GA4 requests to this website, using
+      fixed fictional identifiers, without sending events to Google or Meta. The CSV checker processes the text and files
+      you provide in your browser; their contents are not uploaded. The GA4 and Meta Pixel request decoder also processes
+      pasted URLs and request bodies in your browser; their contents are not uploaded. The Shopify orders vs GA4 purchases
+      comparison processes the CSV files you load in this page’s memory; their contents are not uploaded, and the page
+      keeps only the file names and the order and transaction fields it needs for the comparison until you clear the
+      data or close the page. These tools do not save their inputs in cookies or
+      browser storage. The website is hosted on GitHub Pages by GitHub, Inc., which may keep technical logs, including IP addresses,
+      to operate and protect the service, under <a
+      href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy
+      statement</a>. The former address, tracklint.netlify.app, redirects here through Netlify, Inc., which may keep
+      technical logs of those requests under <a href="https://www.netlify.com/privacy/">Netlify’s privacy policy</a>.</p>
+
+    <h2 id="mcp">Tracklint MCP</h2>
+    <p>Tracklint MCP 0.5.0 processes in memory, in an isolated worker thread, the URLs, request bodies, recorded journeys and CSV plans it receives from the client: GA4, Google Ads conversion, Microsoft Advertising UET, Meta Pixel and TikTok Pixel requests, the list of requests of a recorded journey (with their method, time and HTTP status, if given), and tracking plans. Other recognised Google Ads and UET requests are identified by their address only, without reading what they carry, and requests in a journey that are not tracking requests are only counted. Its tools do not read user files, make network requests or save inputs or results to disk, and they never return the text of a request, journey or plan: they report positions, types, lengths and codes, besides amounts, ISO 4217 currencies and known standard names. Tracklint does not receive this content on its own servers. Installing or starting it with npx may contact the configured npm registry, which may collect technical data such as the requested package and your IP address. The client and its AI provider may receive and retain tool arguments and results under their policies. Share only data you are authorized to share.</p>
+
+    <h2 id="order-comparison">If you email us about a monthly order comparison</h2>
+    <p>If you email us about a possible monthly order comparison, Montherion Labs receives your email address and what you
+      choose to write. We use this information to assess interest and answer your request, with the email and assistance
+      providers described in this notice. We do not add you to a marketing list. We delete the identifiable research
+      record within 90 days of your last contact, except information legally required or needed to respect a no-contact
+      request.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>We publish any change on this page with a new date. If a change materially affects buyers, we also tell them by
+      email before it applies.</p>
+  </article>
+
+  <article lang="es" id="es">
+    <h2 class="doc-title">Aviso de privacidad</h2>
+    <p class="note">Última actualización: 3 de diciembre de 2026 · <a href="#en" lang="en">English version</a></p>
+
+    <h2>Responsable</h2>
+    <p>Tracklint lo crea Luis Felipe Tapia Aguilar, con el nombre comercial Montherion ("nosotros"), con domicilio para
+      oír y recibir notificaciones en Guerrero Oriente 312, Colonia Centro, C.P. 52400, Tenancingo de Degollado, Estado
+      de México,
+      México. Contacto para cualquier asunto de este aviso:
+      <a href="mailto:studio@montherionlabs.com">studio@montherionlabs.com</a>.</p>
+
+    <h2>Qué lee Tracklint</h2>
+    <p>Las referencias siguientes a Microsoft Advertising UET y al visor del dataLayer corresponden a Tracklint 0.5; las de
+      Google Ads, a Tracklint 0.4; las del píxel de TikTok y las revisiones de WhatsApp y teléfonos, a Tracklint 0.3. Las
+      versiones anteriores inspeccionan peticiones de GA4 y del píxel de Meta.</p>
+    <p>Tracklint es una extensión de las herramientas para desarrolladores de Chrome y Microsoft Edge que inspecciona las peticiones de
+      analítica y publicidad (Google Analytics 4, Google Ads, Microsoft Advertising UET y píxeles de Meta y TikTok) que envía la pestaña que inspeccionas. Solo mientras
+      DevTools está abierto en una pestaña, lee:</p>
+    <ul>
+      <li>las peticiones de red que DevTools ya muestra de esa pestaña, filtradas a las de GA4, de los píxeles de Meta y TikTok, de conversiones de Google Ads y de eventos compatibles de
+        Microsoft Advertising UET, con
+        lo que la web ponga en ellas: por ejemplo, el título de la página, los datos de compra (importes, moneda, ID de
+        pedido y de producto) y, en la coincidencia avanzada del píxel de Meta, datos de sus visitantes como email,
+        teléfono, nombre, fecha de nacimiento, género, ciudad, estado, código postal o país, normalmente convertidos en
+        hash, los datos de cliente que envía el píxel de TikTok para emparejar, y los enlaces o valores con un enlace de
+        WhatsApp, un teléfono o un email, que Tracklint marca como revisión de privacidad;</li>
+      <li>la dirección de otras peticiones de estas plataformas que reconoce sin leerlas como eventos: en Google Ads,
+        remarketing, viewthroughconversion, medición de página y solicitudes de la biblioteca de la etiqueta; en Microsoft
+        Advertising UET, la biblioteca bat.js, scripts de configuración de la etiqueta, señales de consentimiento, salidas
+        de página y peticiones de datos de cliente, cuyo contenido no se comprueba. Tracklint usa la dirección solo para
+        identificarlas, sin decodificarlas como eventos ni leer su cuerpo; de la dirección de una señal de consentimiento de
+        UET lee además el nombre del evento (evt) y el código de consentimiento que envía la etiqueta (asc, o gasc con el
+        valor G), y conserva en memoria hasta 500 de estas señales (nombre del evento, código y hora) para mostrarlas
+        en la pestaña Consentimiento. Conserva en memoria la plataforma, el tipo, el host, el recuento y las horas de la primera y última
+        observación. Para evitar contar dos veces una petición recibida tanto en directo como en el historial de red de
+        DevTools, puede conservar también su hora, método y una huella de la URL con una clave aleatoria por grabación;
+        no conserva la URL. Estos datos y la clave se conservan, como máximo, hasta limpiar o reiniciar la grabación o
+        cerrar DevTools. Si exportas un informe HTML, incluye plataforma, tipo, host y recuento de estas detecciones; no
+        incluye sus huellas, la clave de deduplicación ni las señales de consentimiento de UET.</li>
+      <li>la dirección (URL) de la página;</li>
+      <li>el estado de consentimiento de la página: comandos de Consent Mode en el dataLayer y el estado que guarda la
+        etiqueta de Google;</li>
+      <li>Desde Tracklint 0.5, el visor observa las entradas accesibles del array seleccionado en el marco principal para
+        diagnosticar lo que el sitio coloca en él. Pueden incluir eventos, ajustes y contenido arbitrario, incluidos datos
+        personales. La observación empieza al abrir DevTools, aunque todavía no hayas mostrado el panel Tracklint: comienza
+        con <code>dataLayer</code> y aplica el nombre guardado cuando abres el panel. Las instantáneas están acotadas: hasta
+        500 nodos, 500 unidades UTF-16 por texto y 32 KiB de texto contabilizado por entrada, además de límites de
+        profundidad, claves y elementos. También lee los nombres de los dataLayer que usan las etiquetas de Google de la
+        página (<code>google_tag_manager</code>), solo si tienen forma de identificador de JavaScript, para sugerirlos en el
+        panel. No se observan iframes, workers ni el bus de eventos de Shopify.</li>
+    </ul>
+    <p>Desde la versión 0.5, Tracklint inspecciona también peticiones de Microsoft Advertising UET. Pueden contener
+      identificadores de sesión, visitante, clic y página, así como datos de cliente en <code>pid</code>, normalmente
+      representados mediante hashes SHA-256. Tracklint los procesa localmente durante la grabación; no los transmite a
+      Montherion Labs. Los campos identificados se omiten o enmascaran en las exportaciones. El enmascarado no garantiza
+      eliminar todos los datos personales.</p>
+    <p>Los enlaces inspeccionados de WhatsApp y SMS pueden contener un mensaje prellenado además de un
+      número de teléfono. Tracklint procesa ese contenido localmente como parte de la petición inspeccionada; no accede
+      a aplicaciones de mensajería ni a historiales de conversaciones. Sus revisiones de privacidad buscan patrones
+      concretos y no garantizan detectar todos los datos personales.</p>
+
+    <h2>Qué cambia en la página</h2>
+    <p>Para registrar la hora exacta de los cambios de consentimiento, Tracklint envuelve la función
+      <code>dataLayer.push</code> de la página mientras DevTools está abierto. El envoltorio llama a la función original
+      con los mismos argumentos y devuelve su resultado. Al pulsar "Recargar y grabar", se ejecuta un pequeño script antes
+      que los de la página: no crea ni modifica <code>window.dataLayer</code>; espera a que la página lo cree (hasta 10
+      segundos) y entonces envuelve su <code>push</code>. Si una llamada a <code>push</code> llega a un envoltorio de
+      Tracklint cuando han pasado más de 5 segundos desde la última consulta de DevTools, ese envoltorio deja de registrar
+      y, si sigue siendo la función <code>push</code> del array, restablece la función anterior. Esta restitución requiere
+      una llamada a <code>push</code>; la limpieza de pendientes mediante el temporizador es independiente. Hasta que se
+      recarga la página, pueden quedar el objeto <code>__tracklint</code> y otros estados de instrumentación.</p>
+    <p>Desde Tracklint 0.5, el envoltorio también toma instantáneas acotadas de las entradas observables que pasan por él.
+      Las entradas descubiertas después pueden copiarse durante su lectura y se indican como lectura tardía. En la página
+      quedan temporalmente instantáneas y referencias a entradas pendientes. DevTools las consulta con un intervalo nominal
+      de 300 ms; las entregadas se retiran de la cola. Limpiar solicita vaciar los pendientes; cambiar de array también los
+      descarta. Al cesar las consultas, se eliminan cuando se ejecuta la comprobación de inactividad, mediante un
+      temporizador nominal de 5,2 segundos. La limpieza por inactividad depende de la ejecución del temporizador de la
+      página; no constituye un plazo máximo garantizado. Esta limpieza no borra el dataLayer original de la web.</p>
+
+    <h2>Adónde van los datos inspeccionados</h2>
+    <p>A ninguna parte. El análisis ocurre en tu navegador. Tracklint no tiene servidor, no usa analítica y no vende,
+      comparte ni transfiere los datos que inspecciona. Los informes y CSV se crean en tu ordenador solo cuando pulsas
+      exportar.</p>
+    <p>En DevTools, las instantáneas del dataLayer se conservan en memoria hasta limpiar o reiniciar la grabación, cambiar el
+      nombre del array o cerrar DevTools. El visor conserva como máximo 2 000 entradas y aplica también límites acumulados
+      de nodos y de 20 MiB de texto contabilizado; puede detener la incorporación antes de llegar a 2 000. Estos
+      presupuestos no representan el consumo total de memoria. Tracklint no guarda las instantáneas de forma persistente, no
+      las sincroniza, no las incluye en informes o CSV y no las envía a Montherion Labs.</p>
+    <p>Los datos de las peticiones y los resultados de diagnóstico se procesan en memoria de DevTools y pueden permanecer
+      hasta cerrarlo. Limpiar o reiniciar sustituye la grabación activa, pero no vacía el registro auxiliar de diagnóstico:
+      conserva hasta 200 entradas con origen de captura, hora, método, los primeros 300 caracteres de la URL, longitud del
+      cuerpo y número de eventos leídos, hasta que se sustituyen por otras o se cierra DevTools. El panel también puede
+      conservar en memoria el último archivo generado. Los archivos que exportes permanecen donde los guardes.</p>
+    <p>El uso y la transferencia de datos de usuario por parte de Tracklint cumplen la Política de Datos de Usuario de
+      Chrome Web Store, incluidos los requisitos de Uso Limitado.</p>
+
+    <h2>Qué se guarda en tu navegador</h2>
+    <p>En el almacenamiento de la extensión: tu plan de medición, tus ajustes (incluido el nombre del array de dataLayer
+      que elegiste inspeccionar) y, si empezaste una prueba gratis con una versión anterior, su fecha de inicio.
+      Cuando introduces una clave de licencia, además: la clave, un identificador aleatorio de instalación que Tracklint
+      crea la primera vez que intentas activar una clave (aunque no sea aceptada; se conserva hasta que desinstalas la
+      extensión), el identificador que Freemius da a la activación, si Freemius confirmó la licencia, el final del
+      periodo pagado y las fechas de la última comprobación y del último intento de comprobación. Si introduces otra
+      clave mientras hay una guardada, la nueva y el identificador de su activación se guardan aparte hasta que Freemius
+      la confirma o la rechaza, o hasta que introduces otra clave o quitas la clave. Una activación que este navegador
+      abandona (la clave anterior cuando se confirma una nueva, o una clave nueva que fue rechazada, sustituida o quitada
+      antes de confirmarse) se conserva, con su clave, sus identificadores y la fecha del próximo intento, hasta que
+      Freemius confirma que quedó liberada o responde que la clave no es válida o ha caducado, o que la activación no existe.</p>
+    <p>Tracklint también guarda localmente cuántos recorridos has revisado, en cuántos días distintos el panel ha mostrado
+      un recorrido y cuál fue el último, si ya se mostró la invitación a escribir una valoración y si abriste la página de
+      valoraciones desde ella o elegiste no volver a verla. Estos ajustes determinan cuándo aparece la invitación. No se
+      sincronizan ni se nos envían. Tracklint no comprueba si publicaste una valoración ni su contenido.</p>
+
+    <h2>Peticiones que hace Tracklint</h2>
+    <p>Solo las de licencia a nuestro proveedor de pagos, Freemius (<code>api.freemius.com</code>), y solo desde que abres
+      el panel de Tracklint hasta que cierras DevTools: al activar una clave; después, aproximadamente una vez al día y
+      cuando termina el periodo pagado (una vez al día mientras Freemius no pueda confirmar la licencia); al quitar la
+      clave (si no se puede contactar con Freemius, la clave se queda y puedes volver a intentarlo); y para liberar una activación que este navegador abandonó (ver arriba), como mucho una vez al día hasta que sale de
+      esa lista, aunque no haya ninguna licencia en uso. Contienen el identificador del producto, la clave de licencia y el identificador aleatorio
+      de instalación; las comprobaciones y las liberaciones llevan además el identificador de la activación, y las
+      activaciones el nombre "Tracklint". Como cualquier petición en la web, llevan también datos técnicos estándar: tu
+      dirección IP y las cabeceras que añade tu navegador.</p>
+
+    <h2>Si compras Pro o nos escribes</h2>
+    <p>Las compras las procesa Freemius, Inc., que actúa como vendedor (vendedor registrado o "merchant of record") y
+      gestiona el pago, los impuestos y las facturas según <a href="https://freemius.com/privacy/">su propia política de
+      privacidad</a>. Nunca vemos los datos de tu tarjeta. Freemius nos facilita tu nombre, tu email, tu país y los datos
+      del pedido y de la suscripción. Si nos escribes (soporte, facturación, reembolsos), recibimos tu email y lo que nos
+      cuentas.</p>
+    <p>Usamos estos datos solo para entregar y atender tu suscripción, responderte, tramitar reembolsos y cumplir
+      obligaciones legales como las fiscales y contables. No los vendemos. Solo los compartimos con los proveedores que
+      usamos para ello (Freemius para la facturación; IONOS, que aloja nuestra dirección de correo studio@montherionlabs.com, según
+      <a href="https://www.ionos.mx/terms-gtc/politica-de-privacidad/">su política de privacidad</a>; Google, que aloja el
+      buzón donde leemos ese correo, según <a href="https://policies.google.com/privacy">su política de privacidad</a>; Microsoft, que aloja nuestra
+      dirección de correo anterior y reenvía lo que aún llega a ella, según
+      <a href="https://privacy.microsoft.com/privacystatement">su declaración de privacidad</a>; y Anthropic, cuyo
+      asistente de IA nos ayuda a leer los mensajes de soporte, redactar respuestas y enviar respuestas de soporte ordinario, según
+      <a href="https://www.anthropic.com/legal/privacy">su política de privacidad</a>) y con las autoridades
+      cuando la ley lo exige. Nuestro asistente de IA puede enviar automáticamente respuestas de soporte ordinario y acuses de recibo mediante plantillas revisadas. Las solicitudes que requieren una decisión individual o una actuación sobre una suscripción se derivan a una persona para su revisión. Los conservamos mientras tu suscripción está activa y, después, solo el tiempo que exija la
+      ley.</p>
+
+    <h2>Si pides evaluar Tracklint Pro</h2>
+    <p>Si pides evaluar Tracklint Pro, usamos tu nombre, email, el país y la actividad profesional que nos indiques,
+      la comunidad de origen si nos la facilitas y nuestra correspondencia para valorar tu solicitud, crear y entregar
+      la licencia, responderte y gestionar la evaluación. Esto incluye un recordatorio y un mensaje de cierre, salvo
+      que nos pidas dejar de escribirte, y leer los comentarios que decidas enviar. A Freemius le facilitamos el
+      nombre, apellido y email que confirmes para crear tu registro de usuario y asociar y gestionar tu licencia de
+      evaluación. Los comentarios son voluntarios: la licencia no depende de responder ni de publicar una reseña. No
+      publicamos tus comentarios ni tu identidad sin tu permiso expreso para cada cita. Solo compartimos estos datos
+      con los proveedores indicados arriba (Freemius, IONOS, Google y Anthropic; una persona revisa cada mensaje antes de
+      enviarlo). Borramos estos registros 90 días después del último contacto o del final de la evaluación, lo que
+      ocurra después, y conservamos solo lo que exija la ley y lo necesario para respetar la petición de no volver a
+      escribirte. Puedes dejar de recibir mensajes respondiendo "no" o ejercer los derechos que se describen a
+      continuación.</p>
+
+    <h2>Tus derechos</h2>
+    <p>Puedes pedir el acceso, la rectificación o la cancelación de tus datos personales, oponerte a su uso, limitar su
+      uso o divulgación o revocar tu consentimiento (derechos ARCO) escribiendo a
+      <a href="mailto:studio@montherionlabs.com">studio@montherionlabs.com</a> con tu nombre, el email con el que compraste o nos
+      contactaste y lo que solicitas. Antes de entregar o modificar datos personales comprobaremos que la solicitud es
+      tuya. Respondemos en un máximo de 20 días hábiles y, si la solicitud procede, la hacemos efectiva en los 15
+      días hábiles siguientes. Si estás en la Unión Europea o en el Reino Unido, tienes además los derechos del RGPD,
+      incluido reclamar ante tu autoridad de protección de datos.</p>
+    <p>Al desinstalar la extensión se borra todo lo que guardó en tu navegador, incluidas las activaciones que esperaban
+      ser liberadas, pero no se libera ninguna activación en Freemius: quita antes la clave en la sección Pro del panel y
+      escríbenos si necesitas liberar alguna activación. Tampoco se borran los informes que exportaste a tu ordenador.</p>
+
+    <h2>Esta web</h2>
+    <p>Esta web no usa cookies ni analítica. La tienda de demostración envía peticiones simuladas de GA4 a esta web, con
+      identificadores ficticios fijos, sin enviar eventos a Google ni a Meta. El validador CSV procesa en tu navegador el
+      texto y los archivos que proporcionas; su contenido no se sube. El decodificador de peticiones de GA4 y del píxel
+      de Meta también procesa en tu navegador las URL y los cuerpos de petición que pegas; su contenido no se sube. La
+      comparación de pedidos de Shopify con compras de GA4 procesa en la memoria de la página los CSV que cargas; su
+      contenido no se sube, y la página solo conserva los nombres de los archivos y los campos de pedido y transacción
+      que necesita para la comparación hasta que borras los datos o cierras la página. Estas herramientas no guardan sus entradas en
+      cookies ni en el almacenamiento del navegador. La web está alojada en GitHub Pages, de GitHub, Inc., que puede conservar
+      registros técnicos, incluidas direcciones IP, para operar y proteger el servicio, según <a
+      href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement">la declaración de
+      privacidad de GitHub</a>. La dirección anterior, tracklint.netlify.app, redirige aquí a través de Netlify, Inc.,
+      que puede conservar registros técnicos de esas peticiones según <a href="https://www.netlify.com/privacy/">la
+      política de privacidad de Netlify</a>.</p>
+
+    <h2 id="es-mcp">Tracklint MCP</h2>
+    <p>Tracklint MCP 0.5.0 procesa en memoria, en un hilo aislado, las URL, cuerpos de peticiones, recorridos grabados y planes CSV que recibe del cliente: peticiones de GA4, conversiones de Google Ads, Microsoft Advertising UET, el píxel de Meta y el píxel de TikTok, la lista de peticiones de un recorrido grabado (con su método, su hora y su código HTTP, si se indican) y planes de medición. Otras peticiones reconocidas de Google Ads y de UET se identifican solo por su dirección, sin leer lo que llevan, y las peticiones de un recorrido que no son de medición solo se cuentan. Sus herramientas no leen archivos del usuario, no realizan peticiones de red ni guardan entradas o resultados en disco, y nunca devuelven el texto de una petición, de un recorrido ni de un plan: informan de posiciones, tipos, longitudes y códigos, además de importes, monedas ISO 4217 y nombres estándar conocidos. Tracklint no recibe esos contenidos en servidores propios. Instalarlo o iniciarlo con npx puede contactar el registro de npm configurado, que puede recoger datos técnicos como el paquete solicitado y tu dirección IP. El cliente y su proveedor de IA pueden recibir y conservar argumentos y resultados según sus políticas. Comparte únicamente datos que estés autorizado a facilitar.</p>
+
+    <h2 id="es-comparacion">Si nos escribes sobre una comparación mensual de pedidos</h2>
+    <p>Si nos escribes sobre una posible comparación mensual de pedidos, Montherion Labs recibe tu correo y lo que decidas
+      escribir. Usamos esa información para evaluar el interés y responder a tu solicitud, con los proveedores de correo y
+      asistencia descritos en este aviso. No te añadimos a una lista publicitaria. Eliminamos el registro identificable de
+      investigación en un máximo de 90 días desde el último contacto, salvo información exigida legalmente o necesaria
+      para respetar una petición de no contacto.</p>
+
+    <h2>Cambios en este aviso</h2>
+    <p>Publicamos cualquier cambio en esta página con una fecha nueva. Si un cambio afecta de forma importante a quienes
+      han comprado, también se lo comunicamos por email antes de que se aplique.</p>
+  </article>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Footer links">
+      <a href="index.html">Home</a>
+      <a href="terms.html">Terms</a>
+      <a href="refunds.html">Refunds</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs</p></div>
+</footer>
+</body>
+</html>

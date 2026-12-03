@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GA4 y Meta: por qué no cuadran las compras · Tracklint</title>
+<meta name="description" content="Por qué GA4 y Meta dan compras distintas, qué diferencias son normales y una lista para encontrar en el navegador las que causan tus etiquetas.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/compras-ga4-meta-no-cuadran.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/compras-ga4-meta-no-cuadran.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/ga4-meta-purchases-dont-match.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/compras-ga4-meta-no-cuadran.html">
+<meta property="og:title" content="GA4 y Meta: por qué no cuadran las compras">
+<meta property="og:description" content="Por qué GA4 y Meta dan compras distintas, qué diferencias son normales y una lista para encontrar en el navegador las que causan tus etiquetas.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/ga4-meta-purchases-dont-match.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>¿No cuadran las compras de GA4 y del píxel de Meta? Revisa primero lo que envía el navegador</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 6 min de lectura</p>
+<p class="lead">Es normal que Google Analytics™ 4 y el Administrador de anuncios de Meta den un número de compras y unos
+  ingresos distintos. Parte de la diferencia viene de cómo cuenta y atribuye cada plataforma, que depende de
+  configuraciones que puedes revisar. Otra parte suele venir de las etiquetas de tu web, y puedes investigarla con las
+  DevTools de Chrome antes de pasar horas comparando informes.</p>
+
+<h2>Diferencias normales</h2>
+<ul>
+  <li><strong>Atribución.</strong> El Administrador de anuncios de Meta asigna las compras a los anuncios según su
+    configuración de atribución (por ejemplo, clics o visualizaciones dentro de un plazo). GA4 informa de las compras
+    que recibe y las atribuye con su propio modelo. Una misma compra puede contar en un informe y no en el otro, o en
+    otro día.</li>
+  <li><strong>Consentimiento y bloqueos.</strong> Los visitantes que rechazan las cookies o usan bloqueadores de
+    anuncios o navegadores que limitan el seguimiento pueden impedir que una o ambas etiquetas envíen datos. Con
+    Consent Mode, GA4 puede estimar parte de lo que no recibe.</li>
+  <li><strong>Eventos de servidor.</strong> Las compras enviadas de servidor a servidor, con la API de conversiones de
+    Meta o con el Measurement Protocol de GA4, no aparecen en las DevTools; la misma compra puede enviarse también desde
+    el navegador.</li>
+  <li><strong>Configuración.</strong> Una zona horaria o una moneda distinta en la propiedad de GA4 y en la cuenta
+    publicitaria de Meta mueve compras de un día a otro o cambia los totales.</li>
+</ul>
+
+<h2>Qué revisar en el navegador</h2>
+<p>Haz un pedido de prueba con las DevTools abiertas (F12). En la pestaña <strong>Red</strong> (Network), filtra por
+  <code>collect</code> para ver las peticiones de GA4 y por <code>facebook.com/tr</code> para las del píxel de Meta.
+  Después revisa:</p>
+<ol>
+  <li><strong>Cada etiqueta envía la compra una vez por pedido.</strong> Cuenta los eventos de compra por pedido y por
+    destino (<code>tid</code> en GA4, <code>id</code> en Meta), incluidas todas las líneas de los lotes POST. Dos copias
+    al mismo destino apuntan a un duplicado; el mismo pedido enviado a dos propiedades o píxeles distintos puede ser
+    intencionado. Causas habituales de duplicados: la etiqueta instalada dos veces (en el código y en Google Tag
+    Manager), un activador que salta cada vez que se carga la página de confirmación, o una aplicación de una sola
+    página que vuelve a enviar el evento al cambiar de ruta. Recarga también la página de confirmación: si la compra
+    se vuelve a enviar, cada cliente que abra de nuevo esa página crea un duplicado. Según cómo elimine duplicados cada
+    plataforma, uno puede descartarse en una y contarse en la otra, lo que ya es una diferencia.</li>
+  <li><strong>Ambas plataformas identifican el mismo pedido.</strong> Una compra de GA4 necesita un
+    <code>transaction_id</code> (en la petición, <code>ep.transaction_id</code>). El píxel de Meta no tiene un campo de
+    pedido obligatorio; muchas configuraciones envían el número de pedido como <code>order_id</code> en los datos
+    personalizados (<code>cd[order_id]</code>). La eliminación de duplicados con la API de conversiones es otra cosa:
+    empareja el <code>eventID</code> del píxel (enviado como <code>eid</code>) con el <code>event_id</code> del evento de
+    servidor, para el mismo nombre de evento y el mismo píxel, y ese ID no tiene por qué ser el número de pedido. Para
+    cuadrar los pedidos con GA4 uno a uno, necesitas una correspondencia conocida entre los ID de cada lado.</li>
+  <li><strong>El importe y la moneda coinciden.</strong> Compara el importe de GA4 (<code>epn.value</code>) y su moneda
+    (<code>cu</code>) con <code>cd[value]</code> y <code>cd[currency]</code> de Meta. Causas típicas de la diferencia:
+    una etiqueta incluye impuestos o envío y la otra no, el importe va como texto con separador de miles, o la moneda
+    falta o es distinta.</li>
+  <li><strong>Cada etiqueta respeta el consentimiento que le corresponde.</strong> Con un banner de cookies, revisa qué etiquetas envían antes y
+    después de que el visitante acepte o rechace. Las etiquetas de Google siguen Consent Mode, pero el píxel de Meta
+    solo respeta la elección del visitante si tu herramienta de consentimiento o tu configuración de etiquetas lo
+    bloquea o lo configura. Si una etiqueta espera al consentimiento y la otra no, sus números serán distintos.</li>
+  <li><strong>Se llega a la página de confirmación.</strong> Los métodos de pago que redirigen a una página externa (un
+    monedero o un banco) no siempre devuelven al cliente a tu página de confirmación, y entonces las etiquetas de compra
+    de esa página no se envían para esos pedidos. Prueba cada método de pago que ofreces.</li>
+</ol>
+
+<h2>Si este recorrido está bien</h2>
+<p>Revisa también otros recorridos y dispositivos, los destinos de envío, los errores de recepción, los filtros, la
+  eliminación de duplicados y los retrasos de procesamiento, además de la atribución, el consentimiento, los bloqueos y
+  los eventos de servidor. Compara informes con el mismo intervalo de fechas, zona horaria y moneda, y revisa la
+  configuración de atribución de cada plataforma antes de sacar conclusiones.</p>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint es un panel de las DevTools de Chrome y Edge que graba las peticiones de GA4 y de los píxeles de Meta y TikTok de un recorrido y las decodifica. Sus revisiones automáticas marcan importes que no son números, códigos de moneda fuera de su lista, un value de GA4 que no es la suma de los productos, y páginas vistas o conversiones estándar enviadas dos veces con datos idénticos en hasta 1,5 segundos. Además compara las compras de GA4 con los Purchase del píxel de Meta cuando se pueden relacionar (un ID de pedido común, o exactamente un pedido en cada lado): importe, moneda y número de pedidos. Las compras que no se pueden relacionar se indican como no comparadas.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

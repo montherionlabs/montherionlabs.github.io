@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracking QA guides · Tracklint</title>
+<meta name="description" content="Practical guides to check GA4 purchases, Meta Pixel events and Consent Mode v2 from Chrome DevTools.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guides/">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guides/">
+<meta property="og:title" content="Tracking QA guides">
+<meta property="og:description" content="Practical guides to check GA4 purchases, Meta Pixel events and Consent Mode v2 from Chrome DevTools.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../index.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guias/" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<h1>Tracking QA guides</h1>
+<p class="lead">Practical checks for Google Analytics 4 and Meta Pixel tracking that you can do in the browser, before the numbers reach your reports.</p>
+<div class="grid guides">
+  <a class="card link" href="ga4-outbound-clicks-whatsapp-numbers.html"><h2>GA4 outbound clicks can include WhatsApp numbers and prefilled text</h2><p>On a WordPress test site, GA4’s automatic outbound click included a WhatsApp number and prefilled message in link_url. What we observed, how to check your requests and the trade-offs.</p></a>
+  <a class="card link" href="tiktok-pixel-purchases-woocommerce-event-id.html"><h2>TikTok Pixel purchases on WooCommerce: event_id, duplicate code and what the browser sends</h2><p>In a WooCommerce lab, a reload sent the TikTok Pixel purchase again and duplicate code doubled most events. What the browser sent, why event_id matters and how to check your store.</p></a>
+  <a class="card link" href="ga4-meta-purchases-dont-match.html"><h2>GA4 and Meta Pixel purchases don’t match? Check what the browser sends first</h2><p>Why GA4 and Meta report different purchases, which differences are expected, and a browser checklist to find the ones your tags cause.</p></a>
+  <a class="card link" href="check-ga4-purchase-event.html"><h2>How to check a GA4 purchase event: a QA checklist</h2><p>The parameters a GA4 purchase needs, how to read them in Chrome DevTools, and a checklist to test your ecommerce tracking before it reaches your reports.</p></a>
+  <a class="card link" href="check-consent-mode-v2.html"><h2>How to check Consent Mode v2 in the browser</h2><p>Check Consent Mode v2 defaults, updates and GA4 request signals, and test whether Meta Pixel follows advertising consent.</p></a>
+  <a class="card link" href="ga4-debugview-not-showing-events.html"><h2>Why GA4 DebugView is not showing events and how to fix it</h2><p>Learn how to check if GA4 is sending events, why they might not appear in DebugView, and how to verify debug signals and consent states in Chrome DevTools.</p></a>
+  <a class="card link" href="check-meta-pixel-event-parameters.html"><h2>How to check Meta Pixel event parameters in the browser</h2><p>A guide to inspecting Meta Pixel standard events like Purchase and AddToCart in Chrome DevTools, verifying values, currencies, and deduplication IDs.</p></a>
+  <a class="card link" href="check-server-side-tagging-from-the-browser.html"><h2>How to check server-side tagging from the browser</h2><p>Learn how to inspect GA4 requests sent to your tagging server endpoint and what information is visible in Chrome DevTools when using server-side tagging.</p></a>
+  <a class="card link" href="test-ga4-and-meta-pixel-events-together.html"><h2>How to test GA4 and Meta Pixel events together in one journey</h2><p>Compare GA4 and Meta Pixel events in one Chrome DevTools journey: products, value, currency and consent.</p></a>
+  <a class="card link" href="ga4-tracking-qa-checklist.html"><h2>A GA4 tracking QA checklist to run before a site goes live</h2><p>Check GA4 in the browser: measurement ID, page views, ecommerce, consent and personal data. Confirm processing in Analytics.</p></a>
+  <a class="card link" href="write-a-tracking-plan-csv.html"><h2>How to write a tracking plan for GA4 and the Meta Pixel, with a CSV template</h2><p>What a tracking plan should say about each GA4 and Meta Pixel event (parameters, value rules, how often it may fire and the consent it needs), with free CSV templates.</p></a>
+  <a class="card link" href="ga4-duplicate-purchase-events.html"><h2>Duplicate purchase events in GA4: how to find the cause in the browser</h2><p>Why GA4 can count one order twice, what transaction ID deduplication covers, and how to find the tag that sends the extra purchase with Chrome DevTools.</p></a>
+  <a class="card link" href="tracking-qa-report-for-clients.html"><h2>How to hand over a GA4 and Meta Pixel tracking QA to your client</h2><p>What to test before handing over GA4 and Meta Pixel tracking, what evidence to put in the QA report, and how to state its scope so the client knows what was checked and what was not.</p></a>
+  <a class="card link" href="ga4-ecommerce-events-missing-items.html"><h2>GA4 ecommerce events without items: how to find them in the browser and fix them</h2><p>Why view_item, add_to_cart, begin_checkout and purchase need items, how to see in DevTools whether a GA4 request carries them, and the usual causes when they go missing.</p></a>
+  <a class="card link" href="meta-pixel-firing-twice.html"><h2>Meta Pixel firing twice: how to find duplicate events in the browser</h2><p>How to spot repeated Meta Pixel requests with ev, id and eid, trace the trigger, and check that a purchase is sent once per order.</p></a>
+  <a class="card link" href="meta-pixel-not-firing.html"><h2>Meta Pixel not firing: how to find out why in the browser</h2><p>Separate loading from sending: check fbevents.js and the facebook.com/tr requests in DevTools, then go through the usual causes, from base code placement to consent and blocked requests.</p></a>
+  <a class="card link" href="ga4-purchases-dont-match-shopify-orders.html"><h2>GA4 purchases don’t match Shopify orders: how to compare them order by order</h2><p>Compare Shopify orders with GA4 transaction IDs. Review unmatched IDs, repeated purchases and amount differences, with the limits of each export.</p></a>
+  <a class="card link" href="black-friday-tracking-qa-checklist.html"><h2>Black Friday tracking QA: check GA4 and the Meta Pixel before your biggest week</h2><p>A pre-Black Friday checklist for GA4 and Meta Pixel purchases: what changed, an end-to-end test order, discounts, duplicates, consent and daily checks.</p></a>
+</div>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Footer links">
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+      <a href="../refunds.html">Refunds</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta and TikTok are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by Google, Microsoft, Meta or TikTok.</p></div>
+</footer>
+</body>
+</html>

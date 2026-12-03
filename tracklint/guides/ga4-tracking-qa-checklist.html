@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GA4 Tracking QA Checklist Before Launch · Tracklint</title>
+<meta name="description" content="Check GA4 in the browser: measurement ID, page views, ecommerce, consent and personal data. Confirm processing in Analytics.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guides/ga4-tracking-qa-checklist.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/ga4-tracking-qa-checklist.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/checklist-qa-tracking-ga4.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guides/ga4-tracking-qa-checklist.html">
+<meta property="og:title" content="GA4 Tracking QA Checklist Before Launch">
+<meta property="og:description" content="Check GA4 in the browser: measurement ID, page views, ecommerce, consent and personal data. Confirm processing in Analytics.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../index.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guias/checklist-qa-tracking-ga4.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guides</a></p>
+<article>
+<h1>A GA4 tracking QA checklist to run before a site goes live</h1>
+<p class="meta">Updated September 2026 · 6 min read</p>
+<p class="lead">A Google Analytics™ 4 setup can look fine for days before someone notices a missing event or a
+  duplicated purchase in the reports. This checklist covers what you can verify from the browser before a site goes
+  live, or after any change to its tags, and what only GA4 itself can confirm.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>Write down what should happen: the events for each page and action, their parameters and the consent each one
+    needs. A tracking plan in a spreadsheet is enough; our
+    <a href="https://github.com/montherionlabs/tracking-plan-templates">CC0 CSV templates</a> are a starting point.</li>
+  <li>Test in a fresh browser profile or a new incognito session after closing all existing incognito windows, without ad blockers, so earlier cookies and consent
+    choices do not change the result.</li>
+  <li>Open DevTools (F12), go to the <strong>Network</strong> tab, tick <strong>Preserve log</strong> and filter by
+    <code>collect</code>.</li>
+</ul>
+
+<h2>1. The right property</h2>
+<ul>
+  <li>Every GA4 request carries the measurement ID in <code>tid</code>. It must be the web data stream meant for the
+    site you are testing: a staging ID on the live site, or the other way round, mixes data between properties.</li>
+  <li>If more than one measurement ID appears, make sure each one is intended (for example, a second property for a
+    region or an agency).</li>
+</ul>
+
+<h2>2. Page views</h2>
+<ul>
+  <li><code>page_view</code> is sent once per page load. Two identical page views often mean the Google tag is
+    installed twice, for example in the site code and in Google Tag Manager.</li>
+  <li>On a single-page app, GA4’s enhanced measurement can send a page view on browser history changes. If your code
+    also sends one on each route change, every virtual page counts twice.</li>
+  <li>The page URL (<code>dl</code>) and title (<code>dt</code>) are right and contain no emails, names or other
+    personal data, for example in the query string.</li>
+</ul>
+
+<h2>3. Key events</h2>
+<ul>
+  <li>Each action you measure (a lead form, a sign-up, a purchase) sends its event once, with the exact name in your
+    plan. GA4 event names are case-sensitive: <code>Purchase</code> and <code>purchase</code> are different
+    events.</li>
+  <li>The events you mark as key events in GA4 use exactly those names.</li>
+  <li>Reload thank-you pages and use the back and forward buttons: the event should not be sent again.</li>
+</ul>
+
+<h2>4. Ecommerce parameters</h2>
+<ul>
+  <li><code>currency</code> (<code>cu</code> in the request) is a three-letter ISO 4217 code whenever
+    <code>value</code> is sent.</li>
+  <li><code>value</code> (<code>epn.value</code>) is a number, without currency symbols or thousands separators.</li>
+  <li>Items (<code>pr1</code>, <code>pr2</code>…) have an <code>item_id</code> or an <code>item_name</code>, and every
+    purchase has its own <code>transaction_id</code>. The <a href="check-ga4-purchase-event.html">purchase
+    checklist</a> covers the details.</li>
+</ul>
+
+<h2>5. Consent</h2>
+<ul>
+  <li>The default consent state is set before measurement tags run or other code uses or updates consent. Consent updates reflect the visitor’s choice.</li>
+  <li>In advanced Consent Mode, GA4 can send cookieless pings while <code>analytics_storage</code> is denied. Inspect <code>gcs</code> and <code>gcd</code> where present, and confirm the effective consent state in Tag Assistant. In basic mode, tags remain blocked while the required consent is denied.</li>
+  <li>Repeat the journey accepting and rejecting cookies. See
+    <a href="check-consent-mode-v2.html">how to check Consent Mode v2</a>.</li>
+</ul>
+
+<h2>6. Personal data</h2>
+<ul>
+  <li>No emails, phone numbers or names in any parameter, URL or page title sent to GA4: Google’s policies do not allow
+    sending personally identifiable information to Analytics.</li>
+  <li>Watch forms that put the email in the URL of the next page, and internal search pages whose URL includes what the
+    visitor typed.</li>
+</ul>
+
+<h2>7. What only GA4 can confirm</h2>
+<p>The browser shows what was sent, not what GA4 did with it. With debug mode on, use DebugView to check incoming events, bearing in mind that denied analytics consent or client-side privacy controls can prevent them from appearing; check data filters and internal traffic rules; and look at the standard reports once the data is processed,
+  which Google says can take 24 to 48 hours.</p>
+
+<h2>Sign-off</h2>
+<p>For each item, note what you checked, on which page and browser, and the result. A list of findings, each with the
+  request that proves it, is easier to hand to the client or to the developer who fixes it.</p>
+
+<aside class="box">
+<h2>How Tracklint helps</h2>
+<p>Tracklint is a DevTools panel for Chrome and Edge that turns much of this checklist into one recording. It lists the GA4, Meta Pixel and TikTok Pixel requests it captures during the journey, decoded, and checks them against your plan: planned events not observed in the recording, required parameters, rules such as the currency format or value &gt; 0, how many times each event may fire, and consent for the events that need it. Its automatic checks flag values that are not numbers, currency codes outside its supported list, a GA4 value that is not the sum of the items, and page views or standard conversions sent twice with identical data within 1.5 seconds. With Pro you can export the findings as an HTML report or a CSV file.</p>
+<p>Free: the event inspector, the dataLayer viewer, the consent timeline, the automatic checks and a preview of the validation against your plan (the summary, the status of each row and one first finding). Pro: every finding of the validation against your plan, related purchase comparisons of GA4 with Meta, TikTok, Google Ads and Microsoft Ads, and the exports, for US$19/month plus applicable taxes.</p>
+<p>Tracklint captures GA4 requests sent to paths ending in <code>/g/collect</code>, Meta Pixel requests sent to <code>facebook.com/tr</code>, and TikTok Pixel event requests sent to <code>/api/v2/pixel</code> or <code>/api/v2/pixel/act</code> on <code>analytics.tiktok.com</code> or its supported regional hosts, as well as Google Ads conversions sent by gtag.js and supported Microsoft Advertising UET events. It checks the requests your browser sends during the journey you record. It does not verify processing inside Google Analytics, Google Ads, Microsoft Advertising, Meta or TikTok, server-to-server integrations or legal compliance.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+  <a class="button ghost" href="../index.html">See what Tracklint checks</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Footer links">
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+      <a href="../refunds.html">Refunds</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta and TikTok are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by Google, Microsoft, Meta or TikTok.</p></div>
+</footer>
+</body>
+</html>

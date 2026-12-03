@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validador de planes de medición en CSV para GA4, Google Ads, Microsoft Ads, Meta Pixel y TikTok Pixel · Tracklint</title>
+<meta name="description" content="Comprueba un plan de medición de GA4, Google Ads, Microsoft Ads y los píxeles de Meta y TikTok en CSV: filas, parámetros obligatorios, reglas, frecuencias y consentimiento que lee Tracklint, y las líneas que no puede usar. Funciona en tu navegador.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/herramientas/validador-plan-medicion-csv.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/tools/tracking-plan-csv-checker.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/herramientas/validador-plan-medicion-csv.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/herramientas/validador-plan-medicion-csv.html">
+<meta property="og:title" content="Comprueba tu plan de medición en CSV">
+<meta property="og:description" content="Comprueba un plan de medición de GA4, Google Ads, Microsoft Ads y los píxeles de Meta y TikTok en CSV: filas, parámetros obligatorios, reglas, frecuencias y consentimiento que lee Tracklint, y las líneas que no puede usar. Funciona en tu navegador.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../tools/tools.css">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../tools/tracking-plan-csv-checker.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc tool">
+<h1>Comprueba tu plan de medición en CSV</h1>
+<p class="lead">Pega o abre un plan de medición en CSV y mira qué filas de GA4, Google Ads, Microsoft Ads y los píxeles de Meta y TikTok, parámetros obligatorios, reglas, frecuencias y consentimiento lee Tracklint, y qué líneas no puede usar. Funciona en tu navegador: el archivo no se sube a ningún sitio.</p>
+<div class="controls">
+  <label class="button file">Abrir un archivo CSV<input type="file" id="file" accept=".csv,.txt,text/csv"></label>
+  <span class="note">o carga una plantilla:</span>
+  <button type="button" class="ghost" data-template="ecommerce"></button>
+  <button type="button" class="ghost" data-template="ecommerce_consent"></button><button type="button" class="ghost" data-template="tiktok"></button><button type="button" class="ghost" data-template="google_ads"></button>
+  <button type="button" class="ghost" data-template="microsoft_ads"></button><button type="button" class="ghost" data-template="ga4"></button>
+  <button type="button" class="ghost" data-template="leads"></button>
+</div>
+<textarea id="plan" spellcheck="false" aria-label="Plan de medición (CSV)" placeholder="plataforma;evento;obligatorios;reglas;veces;consentimiento;nota&#10;ga4;purchase;transaction_id,currency,value,items;&quot;value &gt; 0; currency is iso4217&quot;;once;;Confirmación del pedido"></textarea>
+<div id="result" aria-live="polite"></div>
+<div class="box">
+  <h2>Siguiente: comprueba las peticiones reales contra el plan</h2>
+  <p>Esta página solo revisa el archivo. Para comparar el plan con las peticiones de GA4, Google Ads, Microsoft Ads y los píxeles de Meta y TikTok que envía de verdad una web, ábrelo en la pestaña Plan de Tracklint: la versión gratis muestra una vista previa de la validación, y Pro muestra todos los hallazgos y exporta el informe. Puedes probarlo antes en la tienda de demostración.</p>
+  <p>Pruebas de la 0.5.1, en Chrome 157 y Edge 157: Google Ads con gtag.js y con GTM en vista previa, en páginas de prueba; Microsoft Advertising UET con bat.js oficial en páginas de prueba, incluidos el modo sin cookies y dos etiquetas con el mismo pedido; el visor del dataLayer en páginas de prueba, con GTM en vista previa y en una tienda local WooCommerce 11.2.1 con GTM4WP 2.0.6. El consentimiento se emuló en las páginas de prueba. Siguen pendientes el complemento oficial Google for WooCommerce, los complementos reales de consentimiento y Shopify. Los datos de conversiones mejoradas no se interpretan específicamente.</p>
+  <p><a href="../guias/probar-eventos-ga4-y-pixel-meta-a-la-vez.html">Aprende a grabar un recorrido de QA de tracking</a></p>
+  <p class="cta"><a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Consigue Tracklint (gratis)</a> <a class="button ghost" href="../demo/?lang=es">Probar la tienda de demostración</a></p>
+  <p class="note">Revisa el formato y las reglas que admite Tracklint, no si el plan encaja con tu web. Cómo escribir uno: <a href="../guias/escribir-plan-de-medicion-csv.html">la guía del plan de medición</a>.</p>
+  <p>También disponible: <a href="decodificador-peticiones-ga4-pixel-meta.html">decodificador de peticiones de GA4 y del píxel de Meta</a>.</p>
+</div>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos propietarios. Tracklint no está afiliado a Google, Microsoft, Meta ni TikTok, ni cuenta con su respaldo o patrocinio.</p></div>
+</footer>
+<script type="module" src="../tools/plan-checker.js"></script>
+</body>
+</html>

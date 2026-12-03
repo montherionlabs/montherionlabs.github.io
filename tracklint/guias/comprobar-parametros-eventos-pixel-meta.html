@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprobar parámetros de eventos del píxel de Meta · Tracklint</title>
+<meta name="description" content="Una guía para inspeccionar eventos estándar del píxel de Meta como Purchase y AddToCart en Chrome DevTools, verificando importes, monedas e IDs de deduplicación.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/comprobar-parametros-eventos-pixel-meta.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/comprobar-parametros-eventos-pixel-meta.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/check-meta-pixel-event-parameters.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/comprobar-parametros-eventos-pixel-meta.html">
+<meta property="og:title" content="Comprobar parámetros de eventos del píxel de Meta">
+<meta property="og:description" content="Una guía para inspeccionar eventos estándar del píxel de Meta como Purchase y AddToCart en Chrome DevTools, verificando importes, monedas e IDs de deduplicación.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/check-meta-pixel-event-parameters.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Cómo comprobar los parámetros de eventos del píxel de Meta en el navegador</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 4 min de lectura</p>
+<p class="lead">El píxel de Meta usa eventos estándar para medir conversiones y crear audiencias. Revisar sus parámetros en el navegador ayuda a comprobar los importes, monedas y datos de productos enviados por el navegador antes de depender del administrador de eventos.</p>
+
+<h2>Cómo ver las peticiones del píxel de Meta</h2>
+<ol>
+  <li>Abre las DevTools (F12), ve a la pestaña <strong>Red</strong> (Network) y escribe <code>facebook.com/tr</code> en el filtro.</li>
+  <li>Dispara un evento estándar en tu sitio, como añadir un producto al carrito o completar una compra.</li>
+  <li>Selecciona la petición y mira la pestaña de carga útil (Payload). Los parámetros del píxel de Meta suelen estar codificados como campos <code>cd[...]</code> en la cadena de consulta o el cuerpo del formulario.</li>
+</ol>
+
+<h2>Parámetros clave que comprobar</h2>
+<p>La documentación de Meta define parámetros específicos para los eventos estándar:</p>
+<ul>
+  <li><code>ev</code>: el nombre del evento, como <code>Purchase</code> o <code>AddToCart</code>.</li>
+  <li><code>cd[value]</code>: el importe monetario como número decimal (por ejemplo, 9.99), sin símbolos de moneda.</li>
+  <li><code>cd[currency]</code>: un código ISO 4217 de tres letras como <code>MXN</code> o <code>EUR</code>.</li>
+  <li><code>cd[content_ids]</code>: un array JSON de IDs de producto. <code>cd[contents]</code>: un array JSON de objetos con <code>id</code> y <code>quantity</code>, y opcionalmente <code>item_price</code>.</li>
+  <li><code>cd[num_items]</code>: la cantidad de artículos.</li>
+</ul>
+<p>Purchase requiere <code>value</code> y <code>currency</code>.</p>
+
+<h2>Deduplicación con la API de conversiones</h2>
+<p>Si envías los mismos eventos desde el navegador y un servidor (API de conversiones), Meta necesita deduplicarlos para que cuenten una sola vez.</p>
+<ul>
+  <li>Busca el parámetro <code>eid</code> (Event ID) en la petición del navegador.</li>
+  <li>Para deduplicar mediante ID, envía el <code>eventID</code> del píxel (serializado como <code>eid</code>) como <code>event_id</code> de la API de conversiones, con el mismo nombre de evento y píxel/dataset, dentro de la ventana de deduplicación de Meta. Usa un ID distinto para cada evento diferente. El navegador por sí solo no confirma el envío del servidor ni la deduplicación.</li>
+  <li>Los eventos estándar enviados varias veces desde el navegador con datos idénticos sin un Event ID pueden inflar tus métricas de conversión.</li>
+</ul>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint es un panel de las DevTools de Chrome y Edge que lista las peticiones del píxel de Meta que captura enviadas a facebook.com/tr, con parámetros y datos de productos decodificados; el consentimiento se evalúa mediante las señales de Google que expone la página. Comprueba los eventos capturados contra tu plan de medición: parámetros obligatorios y reglas editables como value &gt; 0, formato de moneda y la presencia de <code>content_ids</code> o <code>contents</code> cuando tu plan los exige. Sus revisiones automáticas marcan importes que no son números, códigos de moneda fuera de su lista ISO 4217, campos de coincidencia avanzada que no están en formato hash SHA-256, y conversiones estándar (compra, lead y registro) enviadas dos veces con datos idénticos en 1,5 segundos.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

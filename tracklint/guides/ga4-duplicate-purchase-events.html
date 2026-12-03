@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GA4 Duplicate Purchase Events: Find the Cause · Tracklint</title>
+<meta name="description" content="Why GA4 can count one order twice, what transaction ID deduplication covers, and how to find the tag that sends the extra purchase with Chrome DevTools.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guides/ga4-duplicate-purchase-events.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/ga4-duplicate-purchase-events.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/compras-duplicadas-ga4.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guides/ga4-duplicate-purchase-events.html">
+<meta property="og:title" content="GA4 Duplicate Purchase Events: Find the Cause">
+<meta property="og:description" content="Why GA4 can count one order twice, what transaction ID deduplication covers, and how to find the tag that sends the extra purchase with Chrome DevTools.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../index.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guias/compras-duplicadas-ga4.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guides</a></p>
+<article>
+<h1>Duplicate purchase events in GA4: how to find the cause in the browser</h1>
+<p class="meta">Updated September 2026 · 5 min read</p>
+<p class="lead">When Google Analytics™ 4 shows more purchases or more revenue than your store recorded, the first suspect
+  is a purchase sent more than once for the same order. The browser shows you how many times it was sent, where to and
+  by which script.</p>
+
+<h2>What GA4 deduplicates, and what it doesn’t</h2>
+<p>Google’s help article
+  <a href="https://support.google.com/analytics/answer/12313109">Minimize duplicate key events with transaction IDs</a>
+  says that GA4 deduplicates purchase events with the same transaction ID, and that this only works for web data
+  streams. That has three consequences:</p>
+<ul>
+  <li>A repeated purchase without a <code>transaction_id</code>, or with a different one on each send, can be counted
+    again.</li>
+  <li>The same ID reused for different orders makes GA4 drop real purchases. Never send an empty
+    <code>transaction_id</code>: GA4 deduplicates all the purchases that have it.</li>
+  <li>Deduplication happens in GA4. A trigger that fires twice usually fires the other tags attached to it twice too,
+    such as the Meta Pixel.</li>
+</ul>
+
+<h2>Find the duplicate in DevTools</h2>
+<ol>
+  <li>Open DevTools (F12), go to the <strong>Network</strong> tab, tick <strong>Preserve log</strong> and filter by
+    <code>collect</code>.</li>
+  <li>Place a test order. On the confirmation page, count the requests with <code>en=purchase</code>, including each
+    line of batched POST requests.</li>
+  <li>Compare the measurement ID (<code>tid</code>) and <code>ep.transaction_id</code> of each one. Two sends of this order to
+    the same <code>tid</code> are a duplicate; if they share the transaction ID, GA4 may absorb it, and if the ID differs or is
+    missing, both can be counted. The same order sent to two different properties can be intended.</li>
+  <li>Look at the <strong>Initiator</strong> of each request (a column in the Network tab, and a tab in the request
+    details): the chain of scripts that sent it helps tell a Google tag in the site code from a Google Tag Manager
+    container or a store platform’s own integration.</li>
+  <li>Reload the confirmation page, and go back and forward. If another purchase event is sent, you have confirmed a
+    repeated browser send. Check GA4 separately to see whether it was counted again.</li>
+  <li>Repeat with each payment method: some return to the confirmation page twice, or through a different URL.</li>
+</ol>
+
+<h2>Common causes</h2>
+<ul>
+  <li>The Google tag installed twice: in the site code and in Google Tag Manager, or through a store platform’s
+    integration and a manual setup at the same time.</li>
+  <li>A trigger on the page view of the confirmation page instead of a data layer event pushed once per order.</li>
+  <li>A single-page app that sends the purchase again when the route changes.</li>
+  <li>The same purchase also sent from a server (Measurement Protocol), which DevTools doesn’t show.</li>
+</ul>
+
+<h2>How to fix it</h2>
+<ul>
+  <li>Keep one installation per destination.</li>
+  <li>Send the purchase from a data layer event pushed once per order, with the same <code>transaction_id</code> on
+    every send.</li>
+  <li>If the confirmation page can load again, remember which orders were already sent (for example, in the browser’s
+    storage) and don’t send them again.</li>
+  <li>Record the journey again, reload included. The <a href="check-ga4-purchase-event.html">GA4 purchase
+    checklist</a> covers the rest of the event.</li>
+</ul>
+
+<aside class="box">
+<h2>How Tracklint helps</h2>
+<p>Tracklint is a DevTools panel for Chrome and Edge that records the GA4, Meta Pixel and TikTok Pixel requests it captures during a journey, including each event of batched requests. With a plan row whose count is <code>once</code>, it reports a purchase sent more than once to the same destination with the same key (<code>transaction_id</code> in GA4, the order ID or event ID in Meta) or with no key to tell the sends apart; the same order sent to two different properties or pixels is not reported. Its automatic checks also flag repeated page views, purchases, leads and sign-ups when the event name, destination, page and decoded parameters match within 1.5 seconds.</p>
+<p>Free: the event inspector, the dataLayer viewer, the consent timeline, the automatic checks and a preview of the validation against your plan (the summary, the status of each row and one first finding). Pro: every finding of the validation against your plan, related purchase comparisons of GA4 with Meta, TikTok, Google Ads and Microsoft Ads, and the exports, for US$19/month plus applicable taxes.</p>
+<p>Tracklint captures GA4 requests sent to paths ending in <code>/g/collect</code>, Meta Pixel requests sent to <code>facebook.com/tr</code>, and TikTok Pixel event requests sent to <code>/api/v2/pixel</code> or <code>/api/v2/pixel/act</code> on <code>analytics.tiktok.com</code> or its supported regional hosts, as well as Google Ads conversions sent by gtag.js and supported Microsoft Advertising UET events. It checks the requests your browser sends during the journey you record. It does not verify processing inside Google Analytics, Google Ads, Microsoft Advertising, Meta or TikTok, server-to-server integrations or legal compliance.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+  <a class="button ghost" href="../index.html">See what Tracklint checks</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Footer links">
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+      <a href="../refunds.html">Refunds</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta and TikTok are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by Google, Microsoft, Meta or TikTok.</p></div>
+</footer>
+</body>
+</html>

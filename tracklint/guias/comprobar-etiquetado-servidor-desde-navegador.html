@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprobar etiquetado del lado del servidor desde el navegador · Tracklint</title>
+<meta name="description" content="Aprende a inspeccionar las peticiones de GA4 enviadas al endpoint de tu servidor de etiquetado y qué información es visible en Chrome DevTools al usar etiquetado del lado del servidor.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/comprobar-etiquetado-servidor-desde-navegador.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/comprobar-etiquetado-servidor-desde-navegador.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/check-server-side-tagging-from-the-browser.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/comprobar-etiquetado-servidor-desde-navegador.html">
+<meta property="og:title" content="Comprobar etiquetado del lado del servidor desde el navegador">
+<meta property="og:description" content="Aprende a inspeccionar las peticiones de GA4 enviadas al endpoint de tu servidor de etiquetado y qué información es visible en Chrome DevTools al usar etiquetado del lado del servidor.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/check-server-side-tagging-from-the-browser.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Cómo comprobar el etiquetado del lado del servidor desde el navegador</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 3 min de lectura</p>
+<p class="lead">Con el etiquetado del lado del servidor, tu navegador envía datos al endpoint configurado del servidor de etiquetado. Verificar esta conexión desde el navegador es el primer paso para asegurar que tu contenedor de servidor recibe los eventos.</p>
+
+<h2>Cómo comprobar el enrutamiento en DevTools</h2>
+<ol>
+  <li>Abre las DevTools (F12), ve a la pestaña <strong>Red</strong> (Network) y escribe <code>collect</code> en el filtro.</li>
+  <li>Navega por tu sitio para disparar un evento de Google Analytics™ 4.</li>
+  <li>Comprueba que la URL de la petición coincide con la URL configurada del servidor de etiquetado; puede usar un dominio personalizado (por ejemplo, <code>metrics.tudominio.com</code>) o un hostname asignado por el proveedor.</li>
+  <li>Comprueba la ruta. La petición normalmente mantiene la ruta <code>/g/collect</code>, lo que indica que es una carga útil de GA4.</li>
+</ol>
+
+<h2>Qué puedes ver en el navegador</h2>
+<p>Cuando el navegador envía un evento a tu contenedor de servidor, las peticiones estándar de GA4 suelen usar la misma codificación que los envíos directos desde el navegador:</p>
+<ul>
+  <li><strong>Parámetros:</strong> puedes ver los datos del evento incluidos en esa petición, como <code>en</code> (nombre del evento), <code>tid</code> (ID de medición) y parámetros personalizados (<code>ep.</code> y <code>epn.</code>).</li>
+  <li><strong>Estado de consentimiento:</strong> cuando estén presentes, inspecciona <code>gcs</code> y <code>gcd</code>. Su presencia no demuestra que todos los tipos de consentimiento estén configurados ni que las etiquetas del servidor los respeten; verifica el estado efectivo y el comportamiento de esas etiquetas.</li>
+  <li><strong>Lotes:</strong> GA4 a menudo agrupa varios eventos en un solo cuerpo de petición POST.</li>
+</ul>
+
+<h2>Qué no es visible desde el navegador</h2>
+<p>El navegador solo muestra lo que entra al servidor. Según la documentación de Google, no puedes ver desde DevTools:</p>
+<ul>
+  <li>Qué etiquetas se ejecutan dentro del contenedor de servidor.</li>
+  <li>Qué datos modifica, censura o añade el servidor antes de reenviarlos.</li>
+  <li>Las peticiones finales enviadas desde tu servidor a destinos como Google Analytics, Google Ads o la API de conversiones.</li>
+</ul>
+<p>Para depurar esos procesos del lado del servidor, puedes usar el modo de vista previa de tu contenedor de servidor en Google Tag Manager, además de los registros y otras herramientas del servidor.</p>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint es un panel de las DevTools de Chrome y Edge que lista las peticiones de GA4 que captura a una ruta <code>/g/collect</code>, incluidos lotes y endpoints de etiquetado del lado del servidor que conservan esa ruta, con parámetros, productos y estado de consentimiento decodificados. Revisa el consentimiento leyendo las señales de consentimiento de la etiqueta de Google que expone la página, y exporta un informe ocultando IDs de cliente, sesión y usuario, propiedades de usuario y datos de coincidencia avanzada. El enmascarado es automático, no una garantía; revisa el informe antes de compartirlo.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

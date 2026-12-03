@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probar a la vez eventos de GA4 y del píxel de Meta · Tracklint</title>
+<meta name="description" content="Compara los eventos de GA4 y del píxel de Meta en un recorrido con Chrome DevTools: productos, importe, moneda y consentimiento.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/probar-eventos-ga4-y-pixel-meta-a-la-vez.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/probar-eventos-ga4-y-pixel-meta-a-la-vez.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/test-ga4-and-meta-pixel-events-together.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/probar-eventos-ga4-y-pixel-meta-a-la-vez.html">
+<meta property="og:title" content="Probar a la vez eventos de GA4 y del píxel de Meta">
+<meta property="og:description" content="Compara los eventos de GA4 y del píxel de Meta en un recorrido con Chrome DevTools: productos, importe, moneda y consentimiento.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/test-ga4-and-meta-pixel-events-together.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Cómo probar a la vez los eventos de GA4 y del píxel de Meta en un solo recorrido</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 5 min de lectura</p>
+<p class="lead">Muchas tiendas online envían el mismo embudo dos veces: una a Google Analytics™ 4 y otra al píxel de
+  Meta. Probar cada plataforma por separado (DebugView para una, los eventos de prueba del Administrador de eventos para
+  la otra) implica consultar dos vistas distintas, y es fácil no ver que un paso solo se envió a un lado. Puedes comprobar las dos en el mismo
+  recorrido con las DevTools de Chrome.</p>
+
+<h2>Muestra las dos plataformas con un solo filtro</h2>
+<ol>
+  <li>Abre las DevTools (F12), ve a la pestaña <strong>Red</strong> (Network) y marca <strong>Conservar registro</strong>
+    (Preserve log), para que las peticiones sigan en la lista cuando cambie la página.</li>
+  <li>En el filtro, escribe <code>/\/g\/collect|facebook\.com\/tr/</code>. Chrome interpreta el texto entre barras
+    como una expresión regular, así que la lista muestra juntas las peticiones de GA4 (a una ruta
+    <code>/g/collect</code>, incluidos los endpoints de etiquetado del lado del servidor que la conservan) y las del
+    píxel de Meta (a <code>facebook.com/tr</code>), en el orden en que se enviaron.</li>
+  <li>Haz el recorrido una vez, paso a paso: página de producto, añadir al carrito, inicio del pago y un pedido de
+    prueba.</li>
+</ol>
+
+<h2>Empareja cada paso en los dos lados</h2>
+<p>Estas son las parejas habituales entre los eventos de comercio electrónico recomendados por Google y los eventos
+  estándar de Meta. Tu plan puede usar otros, como <code>generate_lead</code> y <code>Lead</code> en un formulario de
+  contacto.</p>
+<table>
+  <thead><tr><th>Paso</th><th>GA4 (<code>en</code>)</th><th>Píxel de Meta (<code>ev</code>)</th></tr></thead>
+  <tbody>
+    <tr><td>Cada página</td><td><code>page_view</code></td><td><code>PageView</code></td></tr>
+    <tr><td>Página de producto</td><td><code>view_item</code></td><td><code>ViewContent</code></td></tr>
+    <tr><td>Añadir al carrito</td><td><code>add_to_cart</code></td><td><code>AddToCart</code></td></tr>
+    <tr><td>Inicio del pago</td><td><code>begin_checkout</code></td><td><code>InitiateCheckout</code></td></tr>
+    <tr><td>Confirmación del pedido</td><td><code>purchase</code></td><td><code>Purchase</code></td></tr>
+  </tbody>
+</table>
+<p>Dónde leer los datos en cada petición:</p>
+<ul>
+  <li><strong>GA4:</strong> <code>tid</code> es el ID de medición, <code>cu</code> la moneda, <code>epn.value</code> el
+    importe, <code>ep.transaction_id</code> el ID del pedido y <code>pr1</code>, <code>pr2</code>… los productos (con
+    campos como <code>id</code>, <code>nm</code>, <code>pr</code> y <code>qt</code>). Una petición POST puede llevar
+    varios eventos, uno por línea del cuerpo de la petición.</li>
+  <li><strong>Píxel de Meta:</strong> <code>id</code> es el ID del píxel, <code>cd[value]</code> y
+    <code>cd[currency]</code> el importe y la moneda, <code>cd[content_ids]</code> un array JSON de IDs de producto, y
+    <code>cd[contents]</code> y <code>cd[num_items]</code> los productos y su número, cuando la web los envía.</li>
+</ul>
+
+<h2>Qué buscar</h2>
+<ul>
+  <li><strong>Cada paso se envía a los dos lados.</strong> Un paso que solo aparece en GA4 o solo en Meta suele indicar
+    un activador que falta en una etiqueta, una condición que solo espera una de ellas (el consentimiento o un evento
+    del dataLayer) o una página, como un pago en otro dominio, donde una de las etiquetas no está instalada.</li>
+  <li><strong>Los mismos productos.</strong> Compara los IDs de producto de GA4 con <code>content_ids</code> de Meta o con los campos <code>id</code> de <code>contents</code>. Identificadores distintos pueden representar los mismos productos si conoces su correspondencia. Para los anuncios de catálogo, comprueba que los identificadores de Meta coincidan con los productos o grupos de productos correspondientes de tu catálogo, según <code>content_type</code>.</li>
+  <li><strong>El mismo importe y la misma moneda, o una diferencia conocida.</strong> Google recomienda que el importe
+    de la compra en GA4 no incluya impuestos ni envío; si Meta recibe el total del pedido, los dos difieren a propósito.
+    Consulta <a href="comprobar-evento-purchase-ga4.html">cómo comprobar una compra de GA4</a>.</li>
+  <li><strong>Una vez por paso.</strong> Cada paso debe enviar cada evento una vez por destino. Recarga la página de
+    confirmación del pedido: la compra no debe enviarse otra vez.</li>
+  <li><strong>El consentimiento se aplica a los dos.</strong> Repite el recorrido rechazando las cookies en tu banner.
+    Las etiquetas de Google siguen Consent Mode (mira <code>gcs</code> y <code>gcd</code>), pero el píxel de Meta solo
+    espera si tu herramienta de consentimiento o tu configuración de etiquetas lo retiene o llama a
+    <code>fbq('consent', 'revoke')</code>. Consulta <a href="comprobar-consent-mode-v2.html">cómo comprobar Consent Mode
+    v2</a>.</li>
+</ul>
+
+<h2>Deja constancia</h2>
+<p>Anota, para cada paso, los eventos de GA4 y de Meta que viste y lo que falta o no coincide. Si compartes un archivo
+  HAR guardado desde las DevTools, revísalo antes: las versiones recientes de Chrome dejan fuera del HAR las cookies y
+  las cabeceras de autorización por defecto, pero las URL y los cuerpos de las peticiones pueden contener datos
+  personales.</p>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint es un panel de las DevTools de Chrome y Edge que graba en una sola lista las peticiones de GA4 y de los píxeles de Meta y TikTok que captura durante un recorrido, decodificadas y con el estado de consentimiento de cada evento cuando se puede determinar. Con un plan (un archivo CSV o una de sus plantillas, como el embudo de comercio electrónico para GA4 y Meta) comprueba cada evento previsto: si se observó en la grabación, sus parámetros obligatorios y reglas, cuántas veces se envió y, en los eventos que el plan marca como sujetos a consentimiento, si se envió mientras ese consentimiento estaba denegado. Además compara las compras de GA4 con los Purchase del píxel de Meta cuando se pueden relacionar: importe, moneda y número de pedidos.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

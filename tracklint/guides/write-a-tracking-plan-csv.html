@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracking Plan Template for GA4 and Meta Pixel (CSV) · Tracklint</title>
+<meta name="description" content="What a tracking plan should say about each GA4 and Meta Pixel event (parameters, value rules, how often it may fire and the consent it needs), with free CSV templates.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guides/write-a-tracking-plan-csv.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/write-a-tracking-plan-csv.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/escribir-plan-de-medicion-csv.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guides/write-a-tracking-plan-csv.html">
+<meta property="og:title" content="Tracking Plan Template for GA4 and Meta Pixel (CSV)">
+<meta property="og:description" content="What a tracking plan should say about each GA4 and Meta Pixel event (parameters, value rules, how often it may fire and the consent it needs), with free CSV templates.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../index.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guias/escribir-plan-de-medicion-csv.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guides</a></p>
+<article>
+<h1>How to write a tracking plan for GA4 and the Meta Pixel, with a CSV template</h1>
+<p class="meta">Updated November 2026 · 6 min read</p>
+<p class="lead">A tracking plan, or measurement plan, lists the events a site should send and what each one must
+  contain. Without one, "is the tracking right?" has no answer: you can only compare what fires with what someone
+  remembers. A plan kept as a CSV file can be read by anyone, versioned like code and checked against a real
+  journey.</p>
+
+<h2>What the plan should say about each event</h2>
+<ul>
+  <li><strong>Platform and exact name.</strong> GA4 event names are case-sensitive (<code>purchase</code> is not
+    <code>Purchase</code>), and Meta’s standard events have their own names (<code>Purchase</code>,
+    <code>AddToCart</code>…).</li>
+  <li><strong>Required parameters.</strong> For example, Google’s ecommerce reference lists <code>transaction_id</code>,
+    <code>value</code>, <code>currency</code> (required when you send <code>value</code>) and <code>items</code> for a
+    GA4 <code>purchase</code>; Meta requires <code>value</code> and <code>currency</code> for <code>Purchase</code>.</li>
+  <li><strong>Value rules.</strong> For example: a three-letter ISO 4217 currency code, an <code>item_id</code> or
+    <code>item_name</code> for each GA4 item, and <code>value &gt; 0</code> if your plan excludes zero-value
+    orders.</li>
+  <li><strong>How many times it may fire.</strong> Once per order, at least once, any number of times, or never (an
+    event that must not reach the live site, such as a test event).</li>
+  <li><strong>Consent checks.</strong> Tracklint’s consent template checks <code>analytics_storage</code> for GA4
+    and <code>ad_storage</code> for Meta Pixel events. The Meta check uses Google’s consent signal as a reference: your
+    site must explicitly connect that state to whether the pixel may fire. In advanced Consent Mode, GA4 can send
+    cookieless pings while <code>analytics_storage</code> is denied.</li>
+  <li><strong>Where it fires,</strong> and a note for the people who implement and test it.</li>
+</ul>
+
+<h2>The CSV format</h2>
+<p>We keep plans as plain CSV files, one row per event. These rows come from the e-commerce template in our
+  <a href="https://github.com/montherionlabs/tracking-plan-templates">tracking-plan-templates</a> repository (CC0, in
+  English and Spanish):</p>
+<pre><code>platform,event,required,rules,count,consent,note
+ga4,purchase,transaction_id;currency;value;items,currency is iso4217; value &gt; 0; each item has item_id|item_name,once,,Order confirmation
+meta,Purchase,value;currency,currency is iso4217; value &gt; 0,once,,Order confirmation. Add event_id if you also use the Conversions API</code></pre>
+<ul>
+  <li><code>platform</code>: <code>ga4</code>, <code>meta</code>, <code>tiktok</code>, <code>google_ads</code> or <code>microsoft_ads</code> (also written <code>uet</code>). <code>event</code>: the event name as interpreted by Tracklint; for Google Ads conversions, <code>conversion</code>; for Microsoft Ads UET, <code>pageLoad</code> or the action of a custom event, such as <code>purchase</code>.</li>
+  <li><code>required</code>: parameters that must be present, separated by <code>;</code>.</li>
+  <li><code>rules</code>: value rules separated by <code>;</code>, such as <code>currency is iso4217</code>,
+    <code>value &gt; 0</code>, <code>currency in EUR|USD|MXN</code> or <code>each item has item_id|item_name</code>.</li>
+  <li><code>count</code>: <code>once</code>, <code>at_least_once</code> (the default when empty), <code>any</code> or
+    <code>never</code>.</li>
+  <li><code>consent</code>: <code>ad_storage</code>, <code>analytics_storage</code>, <code>ad_user_data</code> or
+    <code>ad_personalization</code>, separated by <code>;</code>.</li>
+  <li><code>note</code>: free text. Two optional columns narrow a row down: <code>id</code> (the measurement ID or pixel
+    ID the event must go to) and <code>url</code> (text the page URL must contain, or a pattern with
+    <code>*</code>).</li>
+</ul>
+<p>Lines that start with <code>#</code> are comments; <code># name: My plan</code> names the plan and
+  <code># consent_mode: advanced</code> (or <code>basic</code>) records which Consent Mode the site uses. The Spanish
+  files use <code>;</code> as the separator, which Excel recognizes directly when its regional settings use a semicolon as the list separator, with the
+  <code>required</code> and <code>rules</code> fields in quotes.</p>
+<p>For Google Ads, use the “E-commerce (GA4 + Google Ads)” template. In the <code>id</code> column, identify each action with <code>AW-ID/LABEL</code>. The line
+  <code># google_ads_purchase: AW-123456789/PURCHASE-LABEL</code> selects the purchase action for Pro’s comparison with GA4: replace
+  the example identifier both on that line and in the corresponding row. Without declared purchase actions, Tracklint uses
+  conversions sent as <code>purchase</code>. The comparison requires orders that can be related. The template leaves the <code>consent</code>
+  column empty; add <code>ad_storage</code> to the relevant rows if your plan requires that consent.</p>
+<p>For Microsoft Ads UET, the “E-commerce (GA4 + Microsoft Ads UET)” template checks <code>pageLoad</code> and the <code>purchase</code> event with
+  <code>transaction_id</code>, <code>revenue_value</code> and <code>currency</code>. The line <code># microsoft_ads_purchase: purchase</code> names the UET events
+  compared with GA4 purchases in Pro; without it, Tracklint uses the <code>purchase</code> event.</p>
+
+<h2>Tips</h2>
+<ul>
+  <li>Start from the platforms’ references (Google’s recommended events, Meta’s standard events) and add custom events
+    only when someone will use them in a report.</li>
+  <li>If the site sends to more than one GA4 property or pixel, fill in the <code>id</code> column so each row checks
+    the right destination.</li>
+  <li>Keep the plan next to the site’s code or in a shared folder, review it with the developer before implementing
+    it, and update it whenever the site changes.</li>
+  <li>Test it: record a journey and compare each row with what the browser sent. The
+    <a href="ga4-tracking-qa-checklist.html">GA4 tracking QA checklist</a> covers what else to look at.</li>
+</ul>
+
+<aside class="box">
+<h2>How Tracklint helps</h2>
+<p>Tracklint reads plans in this CSV format and ships the same templates. It records a journey in Chrome or Edge DevTools and checks each row: whether the event was observed in the recording, its required parameters and rules, how many times it was sent and, for the events that need consent, whether it was sent while that consent was denied. Rows it cannot read are listed as plan problems, so you can fix the file.</p>
+<p>Free: the event inspector, the dataLayer viewer, the consent timeline, the automatic checks and a preview of the validation against your plan (the summary, the status of each row and one first finding). Pro: every finding of the validation against your plan, related purchase comparisons of GA4 with Meta, TikTok, Google Ads and Microsoft Ads, and the exports, for US$19/month plus applicable taxes.</p>
+<p>Tracklint captures GA4 requests sent to paths ending in <code>/g/collect</code>, Meta Pixel requests sent to <code>facebook.com/tr</code>, and TikTok Pixel event requests sent to <code>/api/v2/pixel</code> or <code>/api/v2/pixel/act</code> on <code>analytics.tiktok.com</code> or its supported regional hosts, as well as Google Ads conversions sent by gtag.js and supported Microsoft Advertising UET events. It checks the requests your browser sends during the journey you record. It does not verify processing inside Google Analytics, Google Ads, Microsoft Advertising, Meta or TikTok, server-to-server integrations or legal compliance.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+  <a class="button ghost" href="../index.html">See what Tracklint checks</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Footer links">
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+      <a href="../refunds.html">Refunds</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta and TikTok are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by Google, Microsoft, Meta or TikTok.</p></div>
+</footer>
+</body>
+</html>

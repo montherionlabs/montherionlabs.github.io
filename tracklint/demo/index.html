@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracklint demo shop — try tracking QA in one minute</title>
+<meta name="description" content="A fictional shop with deliberate GA4 tracking bugs. Record it with Tracklint and see what a tracking QA finds.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../img/favicon-senal.png">
+<link rel="stylesheet" href="../fonts/manrope.css">
+<style>
+@font-face{font-family:'Montherion Mono';src:url('../fonts/montherion-mono-regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2116, U+2190-2199, U+2212}
+@font-face{font-family:'Montherion Mono';src:url('../fonts/montherion-mono-bold.woff') format('woff');font-weight:600 700;font-style:normal;font-display:swap;unicode-range:U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2116, U+2190-2199, U+2212}
+
+  /* Demo shop, redesign r1 (prototipos/rediseno_web/DISENO_WEB.md, section 7). Two layers on purpose: the instructions
+     are Tracklint (Señal: ink band, signal marks, Manrope); "Sample Shop" is the fictional website being recorded, so it
+     looks like a neutral store of its own (warm greys, a dark button), never like Tracklint. Behaviour and texts kept. */
+  :root { --ink: #1d2433; --muted: #5f6676; --line: #e4e2dc; --bg: #f6f4ef; --shop: #23262e;
+    --tl: #0b1717; --tl-text: #dfe8e3; --tl-muted: #a7b8b2; --tl-line: #21403a; --signal: #d9fa52; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: 4px; }
+  /* r2 (Codex, web r1, point 5): a dark focus in Sample Shop, lime only in the Tracklint instructions. */
+  :focus-visible { outline-color: #23262e; }
+  .guide :focus-visible { outline-color: #d9fa52; }
+  /* Tracklint: the instructions */
+  .guide { background: var(--tl); color: var(--tl-text); padding: 26px 32px 30px; font-family: Manrope, system-ui, sans-serif; border-bottom: 3px solid var(--signal); }
+  .guide .in { max-width: 1080px; margin: 0 auto; }
+  .guide .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .guide .brandrow { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .guide .brandrow img { height: 18px; width: auto; display: block; }
+  .guide strong { font-size: 19px; font-weight: 800; letter-spacing: -.015em; color: #f5f7f4; }
+  .guide .lang { font: 600 12.5px/1 'Montherion Mono', ui-monospace, Consolas, monospace; color: var(--tl-muted); }
+  .guide .lang a { color: var(--tl-muted); text-decoration: none; padding: 6px 4px; }
+  .guide .lang a:hover { color: #f5f7f4; }
+  .guide ol { margin: 18px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: paso; }
+  .guide li { background: #102221; border: 1px solid var(--tl-line); border-radius: 8px; padding: 14px 16px; font-size: 14.5px; line-height: 1.5; }
+  .guide li b { display: flex; align-items: center; gap: 8px; color: var(--tl-muted); font: 600 11.5px/1 'Montherion Mono', ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+  .guide li b::before { content: ""; width: 8px; height: 8px; background: var(--signal); flex: none; }
+  .guide li a { color: #f5f7f4; text-decoration-color: var(--signal); text-underline-offset: 3px; }
+  .guide p.note { margin: 16px 0 0; font-size: 13.5px; color: var(--tl-muted); max-width: 88ch; }
+  .guide p.mobile { margin: 10px 0 0; font-size: 13.5px; color: var(--tl-text); }
+  .guide p.links { margin: 14px 0 0; font-size: 14.5px; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .guide p.links a { color: #f5f7f4; font-weight: 700; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  @media (max-width: 860px) { .guide ol { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .guide { padding: 18px 16px 22px; } .guide ol { grid-template-columns: 1fr; } }
+  /* Sample Shop: the fictional website */
+  header.shop { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; background: #fff; border-bottom: 1px solid var(--line); }
+  .logo { font: 700 20px/1 Georgia, 'Times New Roman', serif; letter-spacing: .01em; }
+  .logo small { font: 500 12px/1 "Segoe UI", system-ui, sans-serif; color: var(--muted); margin-left: 10px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; vertical-align: 3px; }
+  .cart { color: var(--muted); font-size: 14px; }
+  main { max-width: 760px; margin: 36px auto; padding: 0 24px; }
+  .view { display: none; } .view.on { display: block; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px; }
+  .product { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+  @media (max-width: 620px) { .product { grid-template-columns: 1fr; } }
+  .art { background: #efe9df; border-radius: 10px; aspect-ratio: 1; display: grid; place-items: center; }
+  h1 { font: 700 30px/1.15 Georgia, 'Times New Roman', serif; margin: 0 0 8px; }
+  h2 { font: 700 23px/1.2 Georgia, 'Times New Roman', serif; margin: 0 0 16px; }
+  .price { font-size: 24px; font-weight: 600; margin: 10px 0 20px; }
+  p.muted { color: var(--muted); margin: 0 0 18px; }
+  button { font: inherit; font-weight: 600; background: var(--shop); color: #fff; border: 0; border-radius: 8px; padding: 14px 22px; cursor: pointer; width: 100%; }
+  button:hover { background: #000; }
+  .row { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .row.total { font-weight: 700; border-bottom: 0; }
+  .field { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 0 0 10px; color: var(--muted); }
+  .ok { width: 56px; height: 56px; border-radius: 50%; background: #e7efe4; display: grid; place-items: center; margin: 0 auto 14px; }
+  .center { text-align: center; }
+  .bugs { margin-top: 18px; font-size: 14.5px; color: var(--muted); }
+  .bugs summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  footer { max-width: 760px; margin: 0 auto 44px; padding: 0 24px; font-size: 13px; color: var(--muted); }
+  @media (max-width: 480px) {
+    header.shop { padding: 16px; gap: 12px; flex-wrap: wrap; }
+    main { margin: 20px auto; padding: 0 16px; }
+    .card { padding: 20px; }
+    .art { max-width: 240px; width: 100%; margin-inline: auto; }
+  }
+</style>
+</head>
+<body>
+<section class="guide" aria-label="How to use this demo">
+  <div class="in">
+    <div class="head">
+      <div class="brandrow"><a href="../index.html"><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="125" height="18"></a><strong data-t="title">Tracklint demo shop: try a tracking QA in one minute</strong></div>
+      <span class="lang"><a href="?lang=en">English</a> · <a href="?lang=es">Español</a></span>
+    </div>
+    <p class="mobile" data-t="mobile">To record this demo with Tracklint, use Chrome or Microsoft Edge on a computer. On mobile, you can explore the shop and read the sample report.</p>
+    <ol>
+      <li><b data-t="s1">Step 1</b><span data-t="s1t">Install Tracklint from the <a href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Chrome Web Store</a> or <a href="https://microsoftedge.microsoft.com/addons/detail/ffnemnajcjkiifnjdlldeeckgkgnaghn">Microsoft Edge Add-ons</a> (free).</span></li>
+      <li><b data-t="s2">Step 2</b><span data-t="s2t">Open DevTools (F12) on this page and choose the Tracklint panel.</span></li>
+      <li><b data-t="s3">Step 3</b><span data-t="s3t">Click "Reload and record", then buy the bag: Add to cart → Checkout → Place order.</span></li>
+      <li><b data-t="s4">Step 4</b><span data-t="s4t">In the Plan selector, choose ‘E-commerce (GA4 + Meta)’. Review findings in Problems and each row’s status in Plan. Free shows the summary, row statuses and one first plan finding. Pro unlocks all plan findings and exports.</span></li>
+    </ol>
+    <p class="note" data-t="note">This demo sends simulated GA4 requests to this website only, using the same fictional client and session IDs for everyone. It creates no cookies or browser storage and sends no events to Google or Meta. Netlify receives these requests and may keep technical logs. This demo covers GA4 only; the template’s four Meta Pixel rows will be “Not observed”.</p>
+    <p class="links" data-t="links"><a href="sample-report.html">Read a sample report</a> <a href="../guides/test-ga4-and-meta-pixel-events-together.html">Learn how to record a tracking QA journey</a></p>
+  </div>
+</section>
+<header class="shop"><div class="logo">Sample Shop<small data-t="demo">demo store</small></div><div class="cart" id="cartCount" data-t="cart0">Cart (0)</div></header>
+<main>
+  <section class="view on" id="v-product">
+    <div class="card product">
+      <div class="art">
+        <svg viewBox="0 0 200 200" width="78%" aria-hidden="true">
+          <rect x="30" y="70" width="140" height="95" rx="18" fill="#c9a36b"/>
+          <rect x="30" y="70" width="140" height="28" rx="14" fill="#b88f55"/>
+          <path d="M70 70 C70 35, 130 35, 130 70" fill="none" stroke="#6b4f2a" stroke-width="10" stroke-linecap="round"/>
+          <rect x="88" y="104" width="24" height="16" rx="3" fill="#6b4f2a"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Canvas Weekender</h1>
+        <p class="muted" data-t="desc">Water-resistant canvas, leather handles, fits a 15" laptop.</p>
+        <div class="price">$59.90</div>
+        <button id="add" data-t="add">Add to cart</button>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="v-cart">
+    <div class="card">
+      <h2 data-t="yourCart">Your cart</h2>
+      <div class="row"><span>Canvas Weekender × 1</span><span>$59.90</span></div>
+      <div class="row"><span data-t="shipping">Shipping</span><span>$4.95</span></div>
+      <div class="row total"><span>Total</span><span>$64.85</span></div>
+      <p></p><button id="checkout" data-t="checkout">Checkout</button>
+    </div>
+  </section>
+  <section class="view" id="v-checkout">
+    <div class="card">
+      <h2 data-t="checkout">Checkout</h2>
+      <div class="field">Alex Doe</div><div class="field">123 Sample Street</div><div class="field">•••• •••• •••• 4242</div>
+      <div class="row total"><span>Total</span><span>$64.85</span></div>
+      <p></p><button id="pay" data-t="pay">Place order</button>
+    </div>
+  </section>
+  <section class="view" id="v-thanks">
+    <div class="card center">
+      <div class="ok"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" fill="none" stroke="#2f6f5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2 data-t="thanks">Thank you!</h2>
+      <p class="muted" data-t="order">Order SS-1042 is confirmed. Nothing was charged: this is a demo.</p>
+      <details class="bugs">
+        <summary data-t="spoiler">What Tracklint should find (spoiler)</summary>
+        <p data-t="bugs">Two deliberate bugs: begin_checkout is missing items, and purchase is sent twice with the same transaction_id, simulating duplicate checkout and thank-you-page tags. Against this template, view_item and add_to_cart pass. The four Meta rows are not observed because this demo sends no Meta events.</p>
+      </details>
+      <p class="bugs"><a id="reportLink" href="sample-report.html" data-t="report">See the report Tracklint Pro exports from this recording (sample)</a></p>
+      <p class="bugs"><a id="checkerLink" href="../tools/tracking-plan-csv-checker.html" data-t="checker">Check your own tracking plan CSV</a></p>
+    </div>
+  </section>
+</main>
+<footer data-t="foot">Sample Shop is fictional. Tracklint is an independent tool, not affiliated with Google or Meta.</footer>
+<script>
+  // GA4-style requests, built by hand and sent to this same website. Tracklint recognises any request to a
+  // /g/collect path, as with server-side tagging on your own domain. Fixed demo IDs, no cookies, no storage.
+  const ENDPOINT = new URL('g/collect', location.href).href;
+  const SHARED = {v: '2', tid: 'G-DEMO000001', cid: '1000000000.1000000000', sid: '1000000000'};
+  const ITEM = {item_id: 'CW-01', item_name: 'Canvas Weekender', price: 59.9, quantity: 1};
+  const enc = (v) => String(v).replace(/~/g, ' ');
+  function ga4(event, params = {}) {
+    const q = new URLSearchParams({...SHARED, en: event, dl: location.origin + location.pathname, dt: document.title});
+    for (const [k, v] of Object.entries(params)) {
+      if (k === 'currency') q.set('cu', v);
+      else if (k === 'items') v.forEach((it, i) => q.set('pr' + (i + 1), `id${enc(it.item_id)}~nm${enc(it.item_name)}~pr${it.price}~qt${it.quantity}`));
+      else if (typeof v === 'number') q.set('epn.' + k, v);
+      else q.set('ep.' + k, v);
+    }
+    // The (empty) body is read so the request finishes normally; unread, DevTools lists it as canceled.
+    fetch(ENDPOINT + '?' + q, {keepalive: true, cache: 'no-store', credentials: 'omit'})
+      .then((r) => r.arrayBuffer()).catch(() => {});
+  }
+
+  const ES = {
+    title: 'Tienda de demostración de Tracklint: prueba un QA de tracking en un minuto',
+    s1: 'Paso 1', s1t: 'Instala Tracklint desde la <a href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Chrome Web Store</a> o <a href="https://microsoftedge.microsoft.com/addons/detail/ffnemnajcjkiifnjdlldeeckgkgnaghn">Microsoft Edge Add-ons</a> (gratis).',
+    s2: 'Paso 2', s2t: 'Abre las DevTools (F12) en esta página y elige el panel Tracklint.',
+    s3: 'Paso 3', s3t: 'Pulsa "Recargar y grabar" y compra la bolsa: Añadir al carrito → Pagar → Confirmar pedido.',
+    s4: 'Paso 4', s4t: 'En el selector Plan, elige “E-commerce (GA4 + Meta)”. Revisa los hallazgos en Problemas y el estado de cada fila en Plan. Gratis muestra el resumen, los estados y un primer hallazgo del plan. Pro desbloquea todos los hallazgos del plan y las exportaciones.',
+    mobile: 'Para grabar esta demo con Tracklint, usa Chrome o Microsoft Edge en un ordenador. En móvil puedes recorrer la tienda y consultar el informe de ejemplo.',
+    note: 'Esta demo envía peticiones simuladas de GA4 solo a esta web, con los mismos IDs ficticios de cliente y sesión para todos. No crea cookies ni usa almacenamiento del navegador y no envía eventos a Google ni a Meta. Netlify recibe estas peticiones y puede guardar registros técnicos. Esta demo solo cubre GA4; las cuatro filas del píxel de Meta de la plantilla aparecerán como «No observado».',
+    links: '<a href="informe-ejemplo.html">Ver un informe de ejemplo</a> <a href="../guias/probar-eventos-ga4-y-pixel-meta-a-la-vez.html">Aprende a grabar un recorrido de QA de tracking</a>',
+    demo: 'tienda de demostración', cart0: 'Carrito (0)', desc: 'Lona resistente al agua, asas de piel, cabe un portátil de 15".',
+    add: 'Añadir al carrito', yourCart: 'Tu carrito', shipping: 'Envío', checkout: 'Pagar', pay: 'Confirmar pedido',
+    thanks: '¡Gracias!', order: 'Pedido SS-1042 confirmado. No se ha cobrado nada: es una demostración.',
+    spoiler: 'Qué debería encontrar Tracklint (spoiler)',
+    bugs: 'Dos fallos deliberados: a begin_checkout le falta items y purchase se envía dos veces con el mismo transaction_id, simulando etiquetas duplicadas en el pago y la página de gracias. Con esta plantilla, view_item y add_to_cart pasan. Las cuatro filas de Meta no se observan porque esta demo no envía eventos de Meta.',
+    report: 'Ver el informe que Tracklint Pro exporta de esta grabación (ejemplo)',
+    checker: 'Comprueba tu propio plan de medición en CSV',
+    foot: 'Sample Shop es ficticia. Tracklint es una herramienta independiente, sin relación con Google ni con Meta.',
+  };
+  const SPANISH = new URLSearchParams(location.search).get('lang') === 'es';
+  document.querySelector('.guide').setAttribute(
+    'aria-label',
+    SPANISH ? 'Cómo usar esta demo' : 'How to use this demo'
+  );
+  if (SPANISH) {
+    document.documentElement.lang = 'es';
+    document.title = 'Tienda de demostración de Tracklint — QA de tracking en un minuto';
+    for (const el of document.querySelectorAll('[data-t]')) {
+      const t = ES[el.dataset.t];
+      if (t) el.innerHTML = t;
+    }
+    document.getElementById('reportLink').href = 'informe-ejemplo.html';
+    document.getElementById('checkerLink').href = '../herramientas/validador-plan-medicion-csv.html';
+  }
+  const show = (id) => {
+    const next = document.getElementById(id);
+    next.classList.add('on');
+    const heading = next.querySelector('h1, h2');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+    document.querySelectorAll('.view').forEach((view) => {
+      if (view !== next) view.classList.remove('on');
+    });
+    heading.scrollIntoView({block: 'start', behavior: 'instant'});
+  };
+
+  ga4('view_item', {currency: 'USD', value: 59.9, items: [ITEM]});
+  document.getElementById('add').onclick = () => {
+    ga4('add_to_cart', {currency: 'USD', value: 59.9, items: [ITEM]});
+    document.getElementById('cartCount').textContent = SPANISH ? 'Carrito (1)' : 'Cart (1)';
+    show('v-cart');
+  };
+  document.getElementById('checkout').onclick = () => {
+    ga4('begin_checkout', {currency: 'USD', value: 59.9}); // deliberate bug: no items
+    show('v-checkout');
+  };
+  document.getElementById('pay').onclick = () => {
+    const order = {transaction_id: 'SS-1042', currency: 'USD', value: 59.9, shipping: 4.95, items: [ITEM]};
+    ga4('purchase', order); // sent by the checkout...
+    show('v-thanks');
+    setTimeout(() => ga4('purchase', order), 800); // ...and again by the thank-you page tag: deliberate duplicate
+  };
+</script>
+</body>
+</html>

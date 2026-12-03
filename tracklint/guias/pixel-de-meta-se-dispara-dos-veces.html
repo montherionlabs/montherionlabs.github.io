@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿El píxel de Meta se dispara dos veces? Cómo encontrar eventos duplicados · Tracklint</title>
+<meta name="description" content="Cómo detectar peticiones repetidas del píxel de Meta con ev, id y eid, localizar el activador y comprobar que cada pedido se envía una vez.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/pixel-de-meta-se-dispara-dos-veces.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/pixel-de-meta-se-dispara-dos-veces.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/meta-pixel-firing-twice.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/pixel-de-meta-se-dispara-dos-veces.html">
+<meta property="og:title" content="¿El píxel de Meta se dispara dos veces? Cómo encontrar eventos duplicados">
+<meta property="og:description" content="Cómo detectar peticiones repetidas del píxel de Meta con ev, id y eid, localizar el activador y comprobar que cada pedido se envía una vez.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/meta-pixel-firing-twice.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>El píxel de Meta se dispara dos veces: cómo encontrar eventos duplicados en el navegador</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 5 min de lectura</p>
+<p class="lead">Si una acción envía dos eventos Purchase o Lead al mismo píxel, investiga el envío repetido.
+  El navegador muestra las peticiones salientes; comprueba por separado en Meta qué recibió y contabilizó.</p>
+
+<h2>1. Qué cubre la deduplicación de Meta</h2>
+<p>La documentación de Meta describe la deduplicación entre eventos del navegador
+y del servidor. El <code>eventID</code> del píxel debe coincidir con el
+<code>event_id</code> del servidor, y el <code>event</code> del píxel debe coincidir
+con el <code>event_name</code> del servidor. Para el mismo ID de píxel, Meta
+descarta los eventos posteriores coincidentes que recibe dentro de las 48 horas
+siguientes a la recepción del primer evento con ese ID de evento. Eso cubre un mismo evento que llega por dos vías. Para su método
+  alternativo, basado en <code>fbp</code> o <code>external_id</code>, la página indica que no descarta ninguno de dos
+  eventos consecutivos del navegador con la misma información. No cuentes con que Meta absorba un envío repetido desde la
+  página: corrígelo donde se origina.</p>
+
+<h2>2. Cómo verlo en el navegador</h2>
+<ol>
+  <li>Abre las DevTools, ve a la pestaña Network, activa Conservar registro (Preserve log) y filtra por
+    <code>facebook.com/tr</code>.</li>
+  <li>Recorre el paso que quieres comprobar, por ejemplo la confirmación del pedido.</li>
+  <li>Abre cada petición: <code>ev</code> es el nombre del evento, <code>id</code> es el ID del píxel y <code>eid</code> es
+    el ID del evento, si la web lo envía.</li>
+  <li>Dos peticiones con el mismo <code>ev</code> y el mismo <code>id</code> para una misma acción son envíos repetidos
+  del navegador. Compara sus datos, estado e Iniciador antes de concluir que se dispararon dos etiquetas.
+  Los IDs de píxel distintos son destinos distintos, lo que puede ser intencionado.</li>
+</ol>
+<p>Recarga una vez la página de gracias como parte de la comprobación: una compra que se vuelve a enviar al recargar es
+  uno de los casos más frecuentes.</p>
+
+<h2>3. Causas habituales</h2>
+<ul>
+  <li><strong>El píxel está instalado dos veces</strong>, por ejemplo en el código de la plantilla y otra vez con un
+    gestor de etiquetas o una integración de la plataforma, así que cada evento lo envían los dos.</li>
+  <li><strong>El evento se dispara dos veces</strong>: un activador de Tag Manager que coincide con dos eventos del data
+    layer, o un manejador de clics añadido dos veces.</li>
+  <li><strong>La página de gracias envía la compra en cada carga</strong>, así que una recarga o una visita posterior la
+    vuelve a enviar.</li>
+  <li><strong>Aplicaciones de una sola página</strong> que envían un PageView al cambiar de ruta y también en la carga
+    inicial de esa misma página.</li>
+</ul>
+
+<h2>4. Corrige y vuelve a comprobar</h2>
+<p>Para cada ID de píxel previsto, elimina las vías de envío que se solapen para una misma acción y envía Purchase una
+  vez por pedido. Si también usas la API de conversiones, envía el evento al mismo ID de píxel desde el navegador y desde
+  el servidor, con el mismo nombre y el mismo ID de evento, para que Meta pueda deduplicar la pareja (mira <a href="comprobar-parametros-eventos-pixel-meta.html">cómo comprobar los parámetros de los
+  eventos del píxel de Meta</a>). El mismo problema suele afectar a GA4 en la misma página (mira
+  <a href="compras-duplicadas-ga4.html">compras duplicadas en GA4</a>), y los duplicados son una de las razones por las
+  que las compras de GA4 y Meta no cuadran (mira <a href="compras-ga4-meta-no-cuadran.html">compras de GA4 y Meta que no
+  cuadran</a>).</p>
+
+<h2>Lista de comprobación</h2>
+<ul>
+  <li>Una petición a <code>facebook.com/tr</code> por evento y acción, por ID de píxel.</li>
+  <li>La compra no se vuelve a enviar al recargar la página de gracias.</li>
+  <li>Si usas la API de conversiones, el <code>eid</code> del píxel coincide con el <code>event_id</code> del servidor
+    para el mismo nombre de evento y el mismo ID de píxel.</li>
+</ul>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint graba las peticiones del píxel de Meta y de GA4 de un recorrido en las DevTools de Chrome o Edge. Con una fila del plan cuyo <code>count</code> es <code>once</code>, avisa de una compra enviada más de una vez al mismo píxel con el mismo ID de pedido o de evento, o sin ninguna clave para distinguir los envíos. Para Meta, sus revisiones automáticas marcan eventos PageView, Purchase, Lead y CompleteRegistration repetidos cuando coinciden el destino, la página y los parámetros decodificados en un intervalo de hasta 1,5 segundos.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

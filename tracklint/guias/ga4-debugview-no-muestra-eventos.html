@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DebugView de GA4 no muestra eventos: cómo solucionarlo · Tracklint</title>
+<meta name="description" content="Aprende a comprobar si GA4 está enviando eventos, por qué podrían no aparecer en DebugView, y cómo verificar las señales de depuración y consentimiento en Chrome DevTools.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guias/ga4-debugview-no-muestra-eventos.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/ga4-debugview-no-muestra-eventos.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/ga4-debugview-not-showing-events.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guias/ga4-debugview-no-muestra-eventos.html">
+<meta property="og:title" content="DebugView de GA4 no muestra eventos: cómo solucionarlo">
+<meta property="og:description" content="Aprende a comprobar si GA4 está enviando eventos, por qué podrían no aparecer en DebugView, y cómo verificar las señales de depuración y consentimiento en Chrome DevTools.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal-es.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../es.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guides/ga4-debugview-not-showing-events.html" hreflang="en" lang="en" aria-label="English">EN</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+      <details class="menu-m"><summary aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menú"><a href="../es.html#problemas">Lo que encuentra</a><a href="../es.html#como-funciona">Cómo funciona</a><a href="../pro-es.html">Pro</a><a href="../guias/" aria-current="page">Guías</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guías</a></p>
+<article>
+<h1>Por qué DebugView de GA4 no muestra eventos y cómo solucionarlo</h1>
+<p class="meta">Actualizada en septiembre de 2026 · 4 min de lectura</p>
+<p class="lead">DebugView de Google Analytics™ 4 es la herramienta integrada para inspeccionar eventos a medida que llegan. Cuando los eventos no aparecen, el problema puede estar en el navegador, en la red o en la configuración de GA4. Esta guía muestra cómo encontrar la causa.</p>
+
+<h2>Comprueba el navegador en DevTools</h2>
+<ol>
+  <li>Abre las DevTools (F12), ve a la pestaña <strong>Red</strong> (Network) y escribe <code>collect</code> en el filtro.</li>
+  <li>Realiza la acción que dispara el evento. Busca una petición a una ruta <code>/g/collect</code>.</li>
+  <li>Comprueba el ID de medición: el parámetro <code>tid</code> debe coincidir con el ID de medición del flujo de datos web de GA4 previsto (por ejemplo, <code>G-XXXXXXXXXX</code>).</li>
+  <li>Comprueba la señal de depuración: activa la depuración mediante Tag Assistant o <code>debug_mode: true</code> en la configuración correspondiente de gtag/GTM. Inspecciona la señal enviada, habitualmente <code>_dbg=1</code>. Su presencia no garantiza que el evento aparezca en DebugView.</li>
+  <li>Comprueba el estado de consentimiento: inspecciona <code>gcs</code> y <code>gcd</code> cuando estén presentes. Si el almacenamiento de analítica está denegado (por ejemplo, <code>gcs=G100</code>), el evento podría no aparecer en DebugView dependiendo de tu configuración de modo de consentimiento. <code>G110</code> también indica almacenamiento de analítica denegado. Un ping sin cookies no acredita visibilidad en DebugView.</li>
+  <li>Comprueba el estado de la red: asegúrate de que la petición devuelve un estado 200 (OK) o 204 (No Content). Una respuesta HTTP satisfactoria no demuestra procesamiento en GA4, especialmente si el destino es un servidor de etiquetado. Si algo la bloquea, como un bloqueador de anuncios o los ajustes de privacidad del navegador, no llegará a GA4.</li>
+</ol>
+
+<h2>Causas fuera del navegador</h2>
+<p>Si la petición sale correctamente del navegador, la documentación de Google señala estas causas dentro de GA4:</p>
+<ul>
+  <li><strong>Filtros de datos:</strong> comprueba si un filtro activo de tráfico interno excluye tus pruebas. El filtro de tráfico de desarrollador excluye el tráfico de depuración de los informes, pero permite verlo en DebugView.</li>
+  <li><strong>Dispositivo seleccionado:</strong> en DebugView, verifica que has seleccionado tu dispositivo de pruebas específico en el menú desplegable <em>Dispositivo de depuración</em> en la esquina superior izquierda.</li>
+  <li><strong>Retrasos de procesamiento:</strong> aunque DebugView está diseñado para ser en tiempo real, a veces puede haber breves retrasos.</li>
+</ul>
+
+<aside class="box">
+<h2>Cómo ayuda Tracklint</h2>
+<p>Tracklint es un panel de las DevTools de Chrome y Edge que lista las peticiones de GA4 que captura a una ruta <code>/g/collect</code> (incluidos lotes y endpoints de etiquetado del lado del servidor que conservan esa ruta), con parámetros, productos y estado de consentimiento decodificados. Muestra el ID de medición y si los eventos llevan la señal de depuración (un hallazgo informativo: "El modo depuración de GA4 está activado"). Sus revisiones automáticas marcan páginas vistas o conversiones estándar (compra, lead y registro) enviadas dos veces con datos idénticos en 1,5 segundos.</p>
+<p>Gratis: el inspector de eventos, el visor del dataLayer, la cronología del consentimiento, las revisiones automáticas y una vista previa de la validación contra tu plan (el resumen, el estado de cada fila y un primer hallazgo). Pro: todos los hallazgos de la validación contra tu plan, la comparación de compras relacionables de GA4 con Meta, TikTok, Google Ads y Microsoft Ads, y las exportaciones, por 19 US$/mes más los impuestos aplicables.</p>
+<p>Tracklint captura las peticiones de GA4 enviadas a rutas que terminan en <code>/g/collect</code>, las del píxel de Meta enviadas a <code>facebook.com/tr</code> y las de eventos del píxel de TikTok enviadas a <code>/api/v2/pixel</code> o <code>/api/v2/pixel/act</code> en <code>analytics.tiktok.com</code> o sus variantes regionales admitidas, además de las conversiones de Google Ads que envía gtag.js y los eventos compatibles de Microsoft Advertising UET. Revisa las peticiones que envía tu navegador durante el recorrido que grabas. No verifica el procesamiento dentro de Google Analytics, Google Ads, Microsoft Advertising, Meta o TikTok, las integraciones de servidor a servidor ni el cumplimiento legal.</p>
+<div class="cta">
+  <a class="button" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Añadir a Chrome</a>
+  <a class="button ghost" href="../es.html">Ver qué comprueba Tracklint</a>
+</div>
+</aside>
+</article>
+</main>
+<footer class="foot" aria-label="Pie de página">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Enlaces de pie de página">
+      <a href="../privacy.html#es">Privacidad</a>
+      <a href="../terms.html#es">Términos</a>
+      <a href="../refunds.html#es">Reembolsos</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta y TikTok son marcas de sus respectivos titulares. Tracklint no está afiliado, respaldado ni patrocinado por Google, Microsoft, Meta ni TikTok.</p></div>
+</footer>
+</body>
+</html>

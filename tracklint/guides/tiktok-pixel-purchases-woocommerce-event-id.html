@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TikTok Pixel purchases on WooCommerce: event_id, duplicate code and what the browser sends · Tracklint</title>
+<meta name="description" content="In a WooCommerce lab, a reload sent the TikTok Pixel purchase again and duplicate code doubled most events. What the browser sent, why event_id matters and how to check your store.">
+<link rel="canonical" href="https://montherionlabs.com/tracklint/guides/tiktok-pixel-purchases-woocommerce-event-id.html">
+<link rel="alternate" hreflang="en" href="https://montherionlabs.com/tracklint/guides/tiktok-pixel-purchases-woocommerce-event-id.html">
+<link rel="alternate" hreflang="es" href="https://montherionlabs.com/tracklint/guias/compras-pixel-tiktok-woocommerce-event-id.html">
+<link rel="icon" href="../img/favicon-senal.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tracklint">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://montherionlabs.com/tracklint/guides/tiktok-pixel-purchases-woocommerce-event-id.html">
+<meta property="og:title" content="TikTok Pixel purchases on WooCommerce: event_id, duplicate code and what the browser sends">
+<meta property="og:description" content="In a WooCommerce lab, a reload sent the TikTok Pixel purchase again and duplicate code doubled most events. What the browser sent, why event_id matters and how to check your store.">
+<meta property="og:image" content="https://montherionlabs.com/tracklint/img/og-image-senal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../senal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="shell top-row">
+    <a class="logo" href="../index.html"><img class="logo-light" src="../img/tracklint-lockup.svg" alt="Tracklint" width="146" height="21"><img class="logo-dark" src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></a>
+    <nav class="top-nav" aria-label="Tracklint"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a></nav>
+    <div class="top-actions">
+      <a class="lang" href="../guias/compras-pixel-tiktok-woocommerce-event-id.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a class="button button-signal button-small top-cta" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a>
+      <details class="menu-m"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="../index.html#problems">What it catches</a><a href="../index.html#how">How it works</a><a href="../pro.html">Pro</a><a href="../guides/" aria-current="page">Guides</a><a class="button button-signal" href="https://chromewebstore.google.com/detail/npoppcenbohkhfffcmipdbmejilabfeg">Add to Chrome</a></nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main id="main" class="doc guide">
+<p class="crumbs"><a href="index.html">Guides</a></p>
+<article>
+<h1>TikTok Pixel purchases on WooCommerce: event_id, duplicate code and what the browser sends</h1>
+<p class="meta">October 2026 · 5 min read</p>
+<p>In a WooCommerce test store with a manual TikTok Pixel installation, reloading the order confirmation page sent the purchase again, and pasting the base code twice doubled almost every event. Whether TikTok can merge those repeats depends on <code>event_id</code>. We used a fictitious pixel ID and <code>pixel.js</code> 2.2.1, and answered every event request locally: we did not verify what TikTok receives or counts.</p>
+<h2>What we tested</h2>
+<p>A WordPress and WooCommerce lab, without a TikTok account, with the base code that TikTok publishes in the page header and four events: <code>ViewContent</code> on the product page, <code>AddToCart</code> on the button, <code>InitiateCheckout</code> on the checkout and <code>CompletePayment</code> on the order received page, with the order total. Each run went home → product → add to cart → checkout → cash-on-delivery order → order received → <strong>one reload</strong>. Only the downloads of TikTok's library left the machine.</p>
+<h2>What the browser sent</h2>
+<table>
+<thead><tr><th>Lab setup</th><th>Purchase requests for one order (first load and one reload)</th></tr></thead>
+<tbody>
+<tr><td>One installation, <code>event_id</code> set to the order number</td><td>2, both with the same <code>event_id</code></td></tr>
+<tr><td>One installation, no <code>event_id</code></td><td>2, without <code>event_id</code></td></tr>
+<tr><td>Base code pasted twice, one copy with <code>event_id</code></td><td>4: 2 with the order's <code>event_id</code> and 2 without it</td></tr>
+<tr><td>One installation and a WhatsApp button</td><td>2 with the same <code>event_id</code>, plus an automatic click request with the full WhatsApp URL</td></tr>
+</tbody>
+</table>
+<p>With the code pasted twice, <code>ViewContent</code>, <code>AddToCart</code>, <code>InitiateCheckout</code> and the purchase each left twice; <code>Pageview</code> left once per page. These are requests sent by the browser, not sales counted by TikTok.</p>
+<h2>Why event_id matters</h2>
+<p>TikTok documents that pixel events with the same event name and the same <code>event_id</code> are deduplicated within 48 hours. <a href="https://ads.tiktok.com/help/article/event-deduplication?lang=en">Event deduplication</a>. A repeated purchase without <code>event_id</code>, or two copies with different values, does not meet that documented mechanism. We did not verify TikTok's treatment of either case.</p>
+<p>A stable value for the same order, such as the order number, is what lets repeats be recognised. A random value per page load does not.</p>
+<h2>CompletePayment arrives as Purchase</h2>
+<p>Our code called <code>ttq.track('CompletePayment', …)</code> and the request said <code>Purchase</code>. TikTok documents this mapping among its reserved events. <a href="https://ads.tiktok.com/help/article/reserved-events?lang=en">Reserved events</a>. If you search the network log for the name you wrote in your code, you may think the purchase is not sent.</p>
+<h2>Automatic clicks can carry a WhatsApp link</h2>
+<p>In this lab, with a fictitious pixel ID and pixel.js 2.2.1, the library generated an automatic click-collection request that included the full WhatsApp URL, with the fictitious number and prefilled message. We intercepted it and answered it locally: we did not verify its receipt by TikTok or that every real configuration behaves this way.</p>
+<p>TikTok describes this collection of click content and attributes (Enhanced Data Postback) and that it can be turned off in the account. <a href="https://ads.tiktok.com/help/article/enhanced-data-postback-with-the-tiktok-pixel?lang=en">Enhanced Data Postback</a>. We did not test turning it off.</p>
+<h2>Check your own store</h2>
+<ol>
+<li>Use a test order with fictitious data. Open Chrome DevTools → Network, enable Preserve log and filter by <code>analytics.tiktok.com</code>.</li>
+<li>On the order received page, open the request to <code>/api/v2/pixel</code> whose payload has <code>"event":"Purchase"</code>. Check <code>event_id</code>, <code>properties.value</code> and <code>properties.currency</code>.</li>
+<li>Reload the page once. If another purchase request appears, compare its <code>event_id</code> with the first one.</li>
+<li>Count the requests per event on one page. Two <code>AddToCart</code> requests for one click suggest the base code is installed twice, for example by a plugin and by Google Tag Manager.</li>
+<li>Click a WhatsApp, phone or email link and inspect requests to <code>/api/v2/pixel/act</code> for <code>destination</code>.</li>
+</ol>
+<p>Finding no request is inconclusive: other library versions, plugins and account settings can behave differently.</p>
+<h2>Limits of this lab</h2>
+<p>One fictitious pixel ID, without TikTok Events Manager; <code>pixel.js</code> 2.2.1 on 24 October 2026; one browser; a manual installation. We did not test the official TikTok for WooCommerce plugin, an installation through Google Tag Manager, the Events API, automatic advanced matching or what TikTok does with the requests it receives.</p>
+<p>Tracklint, our DevTools panel for Chrome and Edge, reads TikTok Pixel events next to GA4 and the Meta Pixel and warns about purchases without <code>event_id</code>, possible duplicate sends and WhatsApp links with a number. If you would rather have the duplicate code and the missing event IDs fixed on your store, <a href="https://www.fiverr.com/luisftag/fix-duplicate-tiktok-pixel-code-and-missing-event-ids-on-woocommerce">see our fixed-scope Fiverr offer</a>.</p>
+<p class="note"><em>Montherion Labs. Analysis and writing assisted by Claude and Codex. TikTok and WooCommerce are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by TikTok.</em></p>
+</article>
+</main>
+<footer class="foot" aria-label="Footer">
+  <div class="shell foot-row">
+    <div><img src="../img/tracklint-lockup-dark.svg" alt="Tracklint" width="146" height="21"></div>
+    <nav aria-label="Footer links">
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+      <a href="../refunds.html">Refunds</a>
+    </nav>
+  </div>
+  <div class="shell foot-legal"><p>© 2026 Montherion Labs. Google Analytics, Google Ads, Microsoft Advertising, Meta and TikTok are trademarks of their respective owners. Tracklint is not affiliated with, endorsed or sponsored by Google, Microsoft, Meta or TikTok.</p></div>
+</footer>
+</body>
+</html>
