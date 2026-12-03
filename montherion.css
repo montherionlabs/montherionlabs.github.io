@@ -152,34 +152,32 @@ section, footer { scroll-margin-top: 24px; }
 .hero-b { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; margin-top: clamp(28px, 4.5vh, 48px); padding-bottom: 8px; }
 .hero-b .lead { grid-column: 1 / 6; max-width: 48ch; font-size: 15px; line-height: 1.7; }
 .hero-b .acts { grid-column: 7 / 13; display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 12px 36px; }
-/* Espécimen: el tornillo aéreo de Leonardo, a la derecha de la aguja. El dibujo es una máscara de tinta rellena con --fg:
-   tinta sobre papel, papel en modo oscuro, tinta al imprimir. Va en dos capas de la misma imagen, cortadas en la fila
-   280 de 501 (donde casi no queda tinta lejos del eje): el rotor, que gira, y el mástil con la base, que no. */
+/* Espécimen: el tornillo aéreo según Leonardo, reconstruido en 3D y dibujado en tinta (herramientas/tornillo_3d.py), a la
+   derecha de la aguja. El dibujo es una máscara de tinta rellena con --fg: tinta sobre papel, papel en modo oscuro, tinta
+   al imprimir. */
 .especimen { position: absolute; top: calc(var(--pt) + var(--hf) * .13); right: var(--gutter);
   width: min(calc(100% - var(--gutter) * 2 - var(--u) * 12 - 48px), calc(var(--hf) * 2.3)); }
 .lamina { position: relative; aspect-ratio: 700 / 461; }
-.dibujo, .capa { position: absolute; inset: 0; }
-.capa { --corte: linear-gradient(#000 0 55.89%, transparent 55.89%); background: var(--fg);
-  -webkit-mask: url('img/leonardo-tornillo-aereo.webp') 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 50%, transparent 50%) 0 0 / 100% 200% no-repeat, var(--corte) 0 0 / 100% 100% no-repeat;
-  -webkit-mask-composite: source-in, source-in;
-  mask: url('img/leonardo-tornillo-aereo.webp') 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 50%, transparent 50%) 0 0 / 100% 200% no-repeat, var(--corte) 0 0 / 100% 100% no-repeat;
-  mask-composite: intersect, intersect; }
-.fijo { --corte: linear-gradient(transparent 0 55.89%, #000 55.89%); }
-/* El eje del mástil está en la columna 347 de 760. rotateY sin perspectiva: el rotor se estrecha, pasa de canto y vuelve
-   visto desde el otro lado. */
-.rotor, .reconstruccion { transform-origin: 45.66% 0; }
+.dibujo, .giro { position: absolute; inset: 0; background: var(--fg); }
+.dibujo {
+  -webkit-mask: url('img/tornillo-aereo.webp') 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 50%, transparent 50%) 0 0 / 100% 200% no-repeat;
+  -webkit-mask-composite: source-in;
+  mask: url('img/tornillo-aereo.webp') 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 50%, transparent 50%) 0 0 / 100% 200% no-repeat;
+  mask-composite: intersect; }
+/* El giro: 36 fotogramas renderizados en 3D (una vuelta con aceleración y frenado ya horneada). Solo existe con movimiento
+   permitido, así que con movimiento reducido la tira ni se descarga. */
+.giro { display: none; }
 /* La línea del escáner: oculta en reposo; solo se ve mientras barre. */
 .lamina::after { content: ''; position: absolute; inset: 0 0 auto; height: 100%; border-bottom: 1px solid var(--aguja); opacity: 0; pointer-events: none; }
 .cota { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-/* Del boceto al instrumento: la reconstrucción vectorial del rotor, en bermellón, sobre el dibujo (helice_leonardo.py).
-   Una sonda recorre la hélice y la deja trazada; después el rotor dibujado y su reconstrucción dan juntos una vuelta
-   sobre el eje y se detienen donde empezaron. */
+/* Del boceto al instrumento: el borde de la vela, en bermellón, sobre el dibujo (misma geometría que el render). Una sonda
+   lo recorre y lo deja trazado; mientras el tornillo gira, el trazo se aparta y vuelve cuando se detiene. */
 .reconstruccion { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .reconstruccion path { fill: none; stroke: var(--aguja); stroke-linecap: round; stroke-linejoin: round; }
-.helice { stroke-width: 2.2; }
+.helice { stroke-width: 2; }
 .sonda { stroke-width: 9; stroke-dasharray: 0 1; opacity: 0; }
 .cota path { fill: none; stroke: var(--aguja); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.cota-r { position: absolute; left: 46%; top: 0; transform: translateY(-115%); font-size: 11px; letter-spacing: .08em; color: var(--accent); white-space: nowrap; }
+.cota-r { position: absolute; left: 68.38%; top: 7.51%; transform: translate(-50%, -130%); font-size: 11px; letter-spacing: .08em; color: var(--accent); white-space: nowrap; }
 .especimen figcaption { display: grid; gap: 2px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11px; line-height: 1.5; letter-spacing: .04em; color: var(--muted); }
 .especimen .fig { color: var(--fg); }
 .legal .credito { display: block; margin-top: 8px; }
@@ -188,21 +186,28 @@ section, footer { scroll-margin-top: 24px; }
   .regla .aguja { animation: mide 1.2s cubic-bezier(.25, .5, .5, 1) .2s both; }
   .lectura .v::after { animation: cuenta 1.2s steps(1, end) .2s both; }
   /* Después de calibrar, el escáner barre el espécimen y aparecen las cotas. */
-  .capa { animation: escanea 1.6s linear 1.4s both; }
-  .rotor { animation: escanea 1.6s linear 1.4s both, gira 2.8s cubic-bezier(.45, 0, .55, 1) 5.6s both; }
-  .reconstruccion { animation: gira 2.8s cubic-bezier(.45, 0, .55, 1) 5.6s both; }
+  .dibujo { animation: escanea 1.6s linear 1.4s both, cede 2.8s steps(1, end) 5.6s; }
+  .giro { display: block; opacity: 0;
+    -webkit-mask: url('img/tornillo-aereo-giro.webp') 0 0 / 100% 3600% no-repeat;
+    mask: url('img/tornillo-aereo-giro.webp') 0 0 / 100% 3600% no-repeat;
+    animation: gira 2.8s steps(36, jump-none) 5.6s, toma 2.8s steps(1, end) 5.6s; }
+  .reconstruccion { animation: aparta 2.8s ease-in-out 5.6s; }
   .lamina::after { animation: barrido 1.6s linear 1.4s both; }
   .cota, .cota-r { animation: aparece .5s cubic-bezier(.25, .5, .5, 1) 3.1s both; }
-  /* Después de la cota, la sonda recorre la hélice y la deja trazada (3,7 a 5,5 s); de 5,6 a 8,4 s el rotor gira. */
+  /* Después de la cota, la sonda recorre la hélice y la deja trazada (3,7 a 5,5 s); de 5,6 a 8,4 s el tornillo gira. */
   .helice { stroke-dasharray: 1 1; animation: traza 1.8s cubic-bezier(.45, .05, .55, .95) 3.7s both; }
   .sonda { animation: sonda 1.8s cubic-bezier(.45, .05, .55, .95) 3.7s both; }
 }
-@keyframes escanea { from { -webkit-mask-position: 0 0, 0 100%, 0 0; mask-position: 0 0, 0 100%, 0 0; } }
-@keyframes gira { to { transform: rotateY(360deg); } }
+@keyframes escanea { from { -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; } }
+/* Durante el giro, la tira sustituye a la imagen de reposo; el último fotograma es el de reposo. */
+@keyframes gira { from { -webkit-mask-position: 0 0; mask-position: 0 0; } to { -webkit-mask-position: 0 100%; mask-position: 0 100%; } }
+@keyframes cede { from, to { opacity: 0; } }
+@keyframes toma { from, to { opacity: 1; } }
+@keyframes aparta { from { opacity: 1; } 10%, 90% { opacity: 0; } to { opacity: 1; } }
 @keyframes barrido { from { height: 0; opacity: 1; } 97% { opacity: 1; } to { height: 100%; opacity: 0; } }
 @keyframes aparece { from { opacity: 0; } }
 @keyframes traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes sonda { from { stroke-dashoffset: 0; opacity: 1; } 94% { opacity: 1; } to { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes sonda { from { stroke-dashoffset: 0; opacity: 0; } 2%, 94% { opacity: 1; } to { stroke-dashoffset: -1; opacity: 0; } }
 @keyframes mide { from { transform: translateX(calc(var(--u) * var(--n) * -1)); } }
 /* Cada cifra k salta cuando la curva de la aguja pasa por (k − 0,5)/12 (fotogramas de content: WebKit no repinta counter()). */
 @keyframes cuenta {
