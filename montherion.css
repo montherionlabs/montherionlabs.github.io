@@ -335,6 +335,14 @@ section, footer { scroll-margin-top: 24px; }
   .hero { --pt: 32px; }
   .especimen { width: min(calc(100% - var(--gutter) * 2 - var(--u) * 12 - 48px), calc(var(--hf) * 2.05)); }   /* aire sobre la lectura en 1280 × 665 */
 }
+/* Pantalla baja (3-dic, fallo visto a 1280 × 609): con poca altura el titular encoge, la regla sube y la lectura
+   chocaba con el pie de la figura, que a 150 px de ancho ocupaba seis líneas. Por debajo de 760 px de alto el pie va al
+   lado del dibujo y la lámina toma la altura que queda sobre la lectura (y el ancho que deja libre el titular). */
+@media (max-height: 760px) and (min-width: 1001px) {
+  .especimen { --capw: clamp(200px, 20vw, 260px); display: grid; grid-template-columns: auto var(--capw); column-gap: 24px; align-items: end; width: auto; }
+  .lamina { height: min(calc(var(--hf) * 3.28 - 92px), calc((100vw - 16px - var(--gutter) * 2 - var(--u) * 12 - 72px - var(--capw)) * .6586), 200px); width: auto; }
+  .especimen figcaption { margin-top: 0; }
+}
 @media (max-width: 1199px) {
   :root { --gutter: 32px; --gap: 20px; --section: 104px; }
   .header-inner { min-height: 80px; }
