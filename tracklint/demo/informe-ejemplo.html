@@ -31,6 +31,23 @@ ul{margin:4px 0;padding-left:18px}li{margin:3px 0}
 .plan-errors{background:#fde8e8;border-left:3px solid #9b1c1c;border-radius:4px;padding:10px 14px;color:#5c1010;margin:10px 0}
 .sample{background:var(--ink)!important;color:#f5f7f4!important}.sample a{color:var(--signal)!important}
 .plan td:nth-child(3) code{word-break:normal;overflow-wrap:break-word}
+/* Señal (4-dic-2026): tinta, lima, papel y petróleo, IBM Plex Mono. Solo presentación. */
+:root{--ink:#0B1717;--text:#0B1717;--muted:#436460;--line:#C8D2CF;--soft:#DFE5E1;--paper:#F5F7F4;--deep:#0B1717;--signal:#D9FA52}
+body{font:13.5px/1.6 'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;border-top:6px solid var(--ink);box-shadow:inset 0 6px 0 var(--signal)}
+h1{font-size:24px;line-height:1.2;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+h2{font-size:15px;font-weight:600;letter-spacing:.01em;border-bottom:1px solid var(--ink);margin-top:40px}
+.meta b{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+table{background:transparent;border:0}
+th{background:transparent;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--ink)}
+.chip{border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.02em;background:transparent;box-shadow:inset 0 0 0 1px currentColor;padding:1px 8px}
+.ok{background:transparent;color:#163F3B}.bad{background:var(--signal);color:var(--ink);box-shadow:none}.warn{background:transparent;color:var(--ink)}.chip.muted{background:transparent;color:var(--muted)}
+.summary{font-weight:600}
+.scope{background:transparent;border:1px solid var(--line);border-radius:10px}
+code{font:12.5px 'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace}
+.print{border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font:600 12px 'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
+.print:hover{background:#163F3B}.print:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.plan-errors{background:#EDF8C3;border:1px solid var(--ink);border-radius:10px;color:var(--ink)}
+.sample a{color:var(--signal)!important}
 @page{margin:12mm}@media (max-width:600px){body{margin:0;padding:20px}}@media print{.print{display:none}body{background:#fff;border-top:3px solid var(--signal);padding:0;margin:0;max-width:none}h2{break-after:avoid}tr{break-inside:avoid}table{border-color:#ccd6cf}
 .plan tr:has(li:nth-child(6)){break-inside:auto}li{break-inside:avoid}
 table.ev,table.ev tbody,table.ev tr,table.ev td{display:block}table.ev{border:0;background:none}table.ev tr:first-child{display:none}
@@ -44,7 +61,7 @@ table.ev td:last-child{display:block;margin-top:5px;padding-left:14px;border-lef
 <p class="sample">Informe de ejemplo — datos ficticios de demostración. Estas peticiones se enviaron al endpoint de la demo, no a Google ni a Meta. Las cuatro filas de Meta no se observan deliberadamente.<a href="./?lang=es">Volver a la tienda de demostración</a></p>
 
 <button class="print" onclick="window.print()">Imprimir / guardar como PDF</button>
-<h1>Informe de QA de tracking</h1><div class="meta"><b>Sitio:</b> montherionlabs.com/tracklint · <b>Fecha:</b> 26/11/2026, 5:40:17 p.m. · <b>Plan:</b> E-commerce (GA4 + Meta)</div>
+<h1>Informe de QA de tracking</h1><div class="meta"><b>Sitio:</b> montherionlabs.com/tracklint · <b>Fecha:</b> 4/12/2026, 1:45:47 p.m. · <b>Plan:</b> E-commerce (GA4 + Meta)</div>
 <p class="scope">Alcance: este informe cubre solo las peticiones que envió este navegador durante el recorrido grabado. No verifica el procesamiento en Google, Microsoft, Meta ni TikTok, el etiquetado del lado del servidor ni el cumplimiento legal.</p>
 <p class="summary">2 correctos · 2 fallan · 0 por revisar · 4 no observados</p>
 <h2>Validación</h2><table class="plan"><tr><th>Estado</th><th>Plataforma</th><th>Evento</th><th>Eventos</th><th>Hallazgos</th></tr>
@@ -59,10 +76,10 @@ table.ev td:last-child{display:block;margin-top:5px;padding-left:14px;border-lef
 </table>
 <h2>Revisiones automáticas</h2><ul><li><span class="chip warn">Aviso</span> purchase se disparó dos veces en 1,5 s con los mismos datos <span class="muted">(#4, #5)</span></li></ul>
 <h2>Evidencia: eventos grabados</h2><table class="ev"><tr><th>#</th><th>Hora</th><th>Plataforma / ID</th><th>Evento</th><th>Página</th><th>Consentimiento al enviarse</th><th>Parámetro</th></tr>
-<tr><td>1</td><td>17:40:17.197</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>view_item</code></td><td data-label="Página"><code>/demo/</code></td><td data-label="Consentimiento al enviarse">desconocido</td><td><code>client_id</code>=(oculto)<br><code>session_id</code>=(oculto)<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
-<tr><td>2</td><td>17:40:18.669</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>add_to_cart</code></td><td data-label="Página"><code>/demo/</code></td><td data-label="Consentimiento al enviarse">desconocido</td><td><code>client_id</code>=(oculto)<br><code>session_id</code>=(oculto)<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
-<tr><td>3</td><td>17:40:19.288</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>begin_checkout</code></td><td data-label="Página"><code>/demo/</code></td><td data-label="Consentimiento al enviarse">desconocido</td><td><code>client_id</code>=(oculto)<br><code>session_id</code>=(oculto)<br><code>currency</code>=USD<br><code>value</code>=59.9</td></tr>
-<tr><td>4</td><td>17:40:19.902</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>purchase</code></td><td data-label="Página"><code>/demo/</code></td><td data-label="Consentimiento al enviarse">desconocido</td><td><code>client_id</code>=(oculto)<br><code>session_id</code>=(oculto)<br><code>transaction_id</code>=SS-1042<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>shipping</code>=4.95<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
-<tr><td>5</td><td>17:40:20.719</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>purchase</code></td><td data-label="Página"><code>/demo/</code></td><td data-label="Consentimiento al enviarse">desconocido</td><td><code>client_id</code>=(oculto)<br><code>session_id</code>=(oculto)<br><code>transaction_id</code>=SS-1042<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>shipping</code>=4.95<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
+<tr><td>1</td><td>13:45:47.016</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>view_item</code></td><td data-label="Página"><code>/demo/</code></td><td data-label="Consentimiento al enviarse">desconocido</td><td><code>client_id</code>=(oculto)<br><code>session_id</code>=(oculto)<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
+<tr><td>2</td><td>13:45:48.462</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>add_to_cart</code></td><td data-label="Página"><code>/demo/</code></td><td data-label="Consentimiento al enviarse">desconocido</td><td><code>client_id</code>=(oculto)<br><code>session_id</code>=(oculto)<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
+<tr><td>3</td><td>13:45:49.076</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>begin_checkout</code></td><td data-label="Página"><code>/demo/</code></td><td data-label="Consentimiento al enviarse">desconocido</td><td><code>client_id</code>=(oculto)<br><code>session_id</code>=(oculto)<br><code>currency</code>=USD<br><code>value</code>=59.9</td></tr>
+<tr><td>4</td><td>13:45:49.693</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>purchase</code></td><td data-label="Página"><code>/demo/</code></td><td data-label="Consentimiento al enviarse">desconocido</td><td><code>client_id</code>=(oculto)<br><code>session_id</code>=(oculto)<br><code>transaction_id</code>=SS-1042<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>shipping</code>=4.95<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
+<tr><td>5</td><td>13:45:50.509</td><td>GA4<br><code>G-DEMO000001</code></td><td><code>purchase</code></td><td data-label="Página"><code>/demo/</code></td><td data-label="Consentimiento al enviarse">desconocido</td><td><code>client_id</code>=(oculto)<br><code>session_id</code>=(oculto)<br><code>transaction_id</code>=SS-1042<br><code>currency</code>=USD<br><code>value</code>=59.9<br><code>shipping</code>=4.95<br><code>items</code>=[{&quot;item_id&quot;:&quot;CW-01&quot;,&quot;item_name&quot;:&quot;Canvas Weekender&quot;,&quot;price&quot;:59.9,&quot;quantity&quot;:1}]</td></tr>
 </table>
-<p class="muted">Generado con Tracklint 0.5.1</p></body></html>
+<p class="muted">Generado con Tracklint 0.5.2</p></body></html>
