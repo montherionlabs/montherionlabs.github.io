@@ -480,6 +480,11 @@ section, footer { scroll-margin-top: 24px; }
   .firma-ap { display: none; }
   .sym-only { display: block; width: 64px; height: auto; }
 }
+@media screen and (max-width: 299px) {
+  /* La firma (242 px, mínimo de marca) y el idioma no caben en una fila: el idioma sube a la suya, a la derecha. */
+  .header-inner { flex-wrap: wrap; row-gap: 0; padding-block: 8px 12px; }
+  .language { order: -1; margin-left: auto; padding-block: 8px 4px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
